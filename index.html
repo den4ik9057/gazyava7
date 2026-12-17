@@ -238,7 +238,7 @@
     <div class="top-bar">
       <div class="panel title-badge">
         <h1>ГАЗЯВА 7: МУЛЬТИПЛЕЕР (ПК + ТЕЛЕФОН) &amp; ФРИКАМ</h1>
-        <p>Статус сети: <b id="ws-status-text" style="color:#ffbe0b;">Оффлайн (нажми [U] и подключи сервер)</b></p>
+        <p>Статус сети: <b id="ws-status-text" style="color:#ffbe0b;">Подключение к серверу...</b></p>
         <div class="hud-btns">
           <button class="hud-btn mp" id="open-mp-btn">[U] Сервер / Игроки (<span id="mp-count-btn">1</span>)</button>
           <button class="hud-btn freecam" id="freecam-btn">[V] Свободная камера</button>
@@ -332,10 +332,10 @@
         <button class="close-btn" id="close-mp-btn">✕</button>
       </div>
       <p style="font-size:12px; color:#cbd5e1; margin-bottom:12px; line-height:1.45;">
-        Подключается к WebSocket-серверу (<code>ws://...</code> или <code>wss://...</code>). Укажите один и тот же адрес на ПК и на телефоне кента, чтобы видеть байки друг друга вживую.
+        Сервер: <code>wss://gazyava7.onrender.com</code>. Оба (ты с ПК и кент с телефона) открываете <code>https://den4ik9057.github.io/gazyava7/</code> и жмёте «Подключиться».
       </p>
       <div class="mp-row">
-        <input type="text" class="mp-input" id="mp-ws-url" placeholder="wss://... или ws://192.168.1.50:8080" />
+        <input type="text" class="mp-input" id="mp-ws-url" value="wss://gazyava7.onrender.com" placeholder="wss://gazyava7.onrender.com" />
         <button class="buy-btn" id="mp-connect-btn">Подключиться</button>
       </div>
       <div class="mp-row">
@@ -351,6 +351,7 @@
   <script type="module">
     import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
 
+    const DEFAULT_WS_URL = 'wss://gazyava7.onrender.com';
     const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
     if (isTouchDevice) document.body.classList.add('is-touch');
 
@@ -582,8 +583,49 @@
     createRamp(0, 38, 0);
     createRamp(26, -35, Math.PI / 2);
 
+    // === ТАБЛИЧКА С НИКОМ НАД ИГРОКОМ ===
+    function createNickSprite(nickText, borderHex = '#38bdf8') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+
+      function draw(text, color) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = 'rgba(15, 20, 25, 0.82)';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.roundRect(24, 22, canvas.width - 48, canvas.height - 44, 24);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 46px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(text || 'Игрок').slice(0, 18), canvas.width / 2, canvas.height / 2 + 2);
+      }
+
+      draw(nickText, borderHex);
+      const tex = new THREE.CanvasTexture(canvas);
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(3.8, 0.95, 1);
+      sprite.position.set(0, 3.35, 0);
+      sprite.renderOrder = 10;
+
+      return {
+        sprite,
+        update(newText, newColor) {
+          draw(newText, newColor);
+          tex.needsUpdate = true;
+        }
+      };
+    }
+
     // === МОДЕЛЬ ПИТБАЙКА ===
-    function buildBikeMesh(frameColorHex = 0xff5500, riderColorHex = 0x1d3557, helmetColorHex = 0xe63946) {
+    function buildBikeMesh(frameColorHex = 0xff5500, riderColorHex = 0x1d3557, helmetColorHex = 0xe63946, nickLabel = null) {
       const root = new THREE.Group();
       const body = new THREE.Group();
       root.add(body);
@@ -644,7 +686,13 @@
       helmet.castShadow = true;
       body.add(helmet);
 
-      return { root, body, frontWheel, rearWheel, frameMat };
+      let labelObj = null;
+      if (nickLabel) {
+        labelObj = createNickSprite(nickLabel, frameColorHex);
+        root.add(labelObj.sprite);
+      }
+
+      return { root, body, frontWheel, rearWheel, frameMat, labelObj };
     }
 
     const playerBike = buildBikeMesh(0xff5500, 0x1d3557, 0xe63946);
@@ -778,9 +826,10 @@
     // === РЕАЛЬНЫЙ WEBSOCKET МУЛЬТИПЛЕЕР ===
     let socket = null;
     let isConnectedWs = false;
+    let reconnectTimer = null;
     let myNick = '0ks1de';
     let myBikeColor = '#ff5500';
-    const remotePlayers = new Map(); // id -> { id, nick, color, x, y, z, heading, wheelie, meshObj }
+    const remotePlayers = new Map();
 
     function setWsStatus(text, color = '#ffbe0b') {
       const el = document.getElementById('ws-status-text');
@@ -788,17 +837,39 @@
       el.style.color = color;
     }
 
-    function connectWebSocket(urlStr) {
-      const targetUrl = (urlStr || '').trim();
+    function sendCurrentState() {
+      if (isConnectedWs && socket && socket.readyState === WebSocket.OPEN) {
+        socket.send(JSON.stringify({
+          type: 'state',
+          nick: myNick,
+          color: myBikeColor,
+          x: pos.x,
+          y: pos.y,
+          z: pos.z,
+          heading,
+          wheelie: wheelieAngle < -0.15
+        }));
+      }
+    }
+
+    function connectWebSocket(urlStr, autoRetry = true) {
+      const targetUrl = (urlStr || DEFAULT_WS_URL).trim();
+      if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
       if (!targetUrl) {
         setWsStatus('Укажи ws:// или wss:// адрес сервера', '#ff6b6b');
         return;
       }
       if (socket) {
-        try { socket.close(); } catch (_) {}
+        try {
+          socket.onclose = null;
+          socket.close();
+        } catch (_) {}
         socket = null;
       }
-      setWsStatus('Подключение...', '#ffd166');
+      setWsStatus('Подключение к ' + targetUrl + '...', '#ffd166');
       try {
         socket = new WebSocket(targetUrl);
       } catch (e) {
@@ -810,6 +881,7 @@
         isConnectedWs = true;
         setWsStatus('Онлайн (' + targetUrl + ')', '#70e000');
         showMessage('ПОДКЛЮЧЕНО К СЕРВЕРУ!', 1.6);
+        sendCurrentState();
         updateHud();
         renderPeerList();
       };
@@ -829,6 +901,7 @@
           renderPeerList();
         } else if (msg.type === 'state' && msg.player) {
           upsertRemotePlayer(msg.player);
+          renderPeerList();
         } else if (msg.type === 'leave' && msg.id) {
           const existing = remotePlayers.get(msg.id);
           if (existing) scene.remove(existing.meshObj.root);
@@ -840,36 +913,47 @@
 
       socket.onclose = () => {
         isConnectedWs = false;
-        setWsStatus('Отключено от сервера', '#ff6b6b');
         remotePlayers.forEach(p => scene.remove(p.meshObj.root));
         remotePlayers.clear();
         updateHud();
         renderPeerList();
+        if (autoRetry) {
+          setWsStatus('Сервер просыпается / реконнект...', '#ffbe0b');
+          reconnectTimer = setTimeout(() => connectWebSocket(targetUrl, true), 4000);
+        } else {
+          setWsStatus('Отключено от сервера', '#ff6b6b');
+        }
       };
 
       socket.onerror = () => {
         isConnectedWs = false;
-        setWsStatus('Ошибка соединения с сервером', '#ff6b6b');
+        setWsStatus('Ожидание сервера Render...', '#ffbe0b');
       };
     }
 
     function upsertRemotePlayer(p) {
       if (!p || !p.id) return;
       let entry = remotePlayers.get(p.id);
+      const nickStr = p.nick || 'Игрок';
+      const colorStr = p.color || '#38bdf8';
       if (!entry) {
-        const m = buildBikeMesh(p.color || '#38bdf8', 0x22223b, 0xffd166);
+        const m = buildBikeMesh(colorStr, 0x22223b, 0xffd166, nickStr);
         scene.add(m.root);
-        entry = { ...p, meshObj: m };
+        entry = { ...p, nick: nickStr, color: colorStr, meshObj: m };
         remotePlayers.set(p.id, entry);
       } else {
-        entry.nick = p.nick || entry.nick;
-        entry.color = p.color || entry.color;
+        const nickChanged = entry.nick !== nickStr || entry.color !== colorStr;
+        entry.nick = nickStr;
+        entry.color = colorStr;
         entry.x = Number(p.x) || 0;
         entry.y = Number(p.y) || 0;
         entry.z = Number(p.z) || 0;
         entry.heading = Number(p.heading) || 0;
         entry.wheelie = Boolean(p.wheelie);
         entry.meshObj.frameMat.color.set(entry.color);
+        if (nickChanged && entry.meshObj.labelObj) {
+          entry.meshObj.labelObj.update(entry.nick, entry.color);
+        }
       }
     }
 
@@ -1247,7 +1331,7 @@
     document.getElementById('close-mp-btn').onclick = closeModals;
 
     document.getElementById('mp-connect-btn').onclick = () => {
-      connectWebSocket(document.getElementById('mp-ws-url').value);
+      connectWebSocket(document.getElementById('mp-ws-url').value, true);
     };
 
     document.getElementById('mp-apply-btn').onclick = () => {
@@ -1255,6 +1339,7 @@
       myNick = val || '0ks1de';
       myBikeColor = document.getElementById('mp-color-input').value;
       playerBike.frameMat.color.set(myBikeColor);
+      sendCurrentState();
       renderPeerList();
       showMessage(`ПРОФИЛЬ: ${myNick}`, 1.4);
     };
@@ -1366,6 +1451,7 @@
     brainrotCatalog[0].count = 1;
     spawnBrainrotMesh(brainrotCatalog[0].color, brainrotCatalog[0].shape, 0);
     updateHud();
+    connectWebSocket(DEFAULT_WS_URL, true);
 
     const clock = new THREE.Clock();
     let wsSendTimer = 0;
@@ -1525,16 +1611,7 @@
       wsSendTimer += dt;
       if (isConnectedWs && socket && socket.readyState === WebSocket.OPEN && wsSendTimer >= 0.07) {
         wsSendTimer = 0;
-        socket.send(JSON.stringify({
-          type: 'state',
-          nick: myNick,
-          color: myBikeColor,
-          x: pos.x,
-          y: pos.y,
-          z: pos.z,
-          heading,
-          wheelie: wheelieAngle < -0.15
-        }));
+        sendCurrentState();
       }
 
       // Обновление 3D моделей живых игроков
