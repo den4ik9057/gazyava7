@@ -13,26 +13,26 @@
     #hud {
       position: fixed; inset: 0; pointer-events: none;
       display: flex; flex-direction: column; justify-content: space-between;
-      padding: 14px;
+      padding: 12px;
       z-index: 5;
     }
-    .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
     .panel {
       background: rgba(15, 20, 25, 0.78);
       backdrop-filter: blur(8px);
       border: 1px solid rgba(255,255,255,0.16);
       border-radius: 14px;
-      padding: 10px 14px;
+      padding: 9px 12px;
       box-shadow: 0 8px 28px rgba(0,0,0,0.45);
     }
     .title-badge h1 {
-      font-size: 17px; letter-spacing: 0.8px; color: #ffd166;
+      font-size: 16px; letter-spacing: 0.7px; color: #ffd166;
       text-shadow: 0 2px 10px rgba(255, 209, 102, 0.45);
     }
     .title-badge p { font-size: 11px; color: #d0d7de; margin-top: 2px; }
 
-    .stats { display: flex; gap: 12px; font-size: 13px; font-weight: 700; flex-wrap: wrap; align-items: center; }
-    .stat span { color: #ffd166; font-size: 16px; margin-left: 4px; }
+    .stats { display: flex; gap: 10px; font-size: 12px; font-weight: 700; flex-wrap: wrap; align-items: center; }
+    .stat span { color: #ffd166; font-size: 15px; margin-left: 3px; }
     .stat.brain span { color: #c77dff; }
     .stat.fish span { color: #4ecdc4; }
     .stat.gaz span { color: #ff6b6b; }
@@ -40,12 +40,12 @@
     .stat.cabbage span { color: #70e000; }
     .stat.mp span { color: #38bdf8; }
 
-    .hud-btns { display: flex; gap: 7px; pointer-events: auto; margin-top: 8px; flex-wrap: wrap; }
+    .hud-btns { display: flex; gap: 6px; pointer-events: auto; margin-top: 7px; flex-wrap: wrap; }
     .hud-btn {
       background: linear-gradient(135deg, #2b2d42, #1a1b26);
       border: 1px solid rgba(255,255,255,0.28);
-      color: #fff; padding: 7px 11px; border-radius: 10px;
-      font-weight: 700; font-size: 12px; cursor: pointer;
+      color: #fff; padding: 6px 10px; border-radius: 10px;
+      font-weight: 700; font-size: 11px; cursor: pointer;
     }
     .hud-btn:hover { border-color: #ffd166; }
     .hud-btn.active-mode { background: linear-gradient(135deg, #00b4d8, #0077b6); border-color: #90e0ef; }
@@ -58,24 +58,24 @@
 
     /* Кликер слева */
     #clicker-box {
-      position: fixed; left: 14px; top: 52%; transform: translateY(-50%);
+      position: fixed; left: 12px; top: 54%; transform: translateY(-50%);
       z-index: 6; pointer-events: auto;
-      display: flex; flex-direction: column; align-items: center; gap: 6px;
-      background: rgba(15, 18, 28, 0.84);
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      background: rgba(15, 18, 28, 0.85);
       border: 1px solid rgba(199, 125, 255, 0.45);
-      border-radius: 16px; padding: 10px;
+      border-radius: 14px; padding: 8px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.55);
-      width: 146px;
+      width: 132px;
     }
     #clicker-btn {
-      width: 74px; height: 74px; border-radius: 50%;
+      width: 66px; height: 66px; border-radius: 50%;
       border: 3px solid #ffd166;
       background: radial-gradient(circle at 30% 30%, #ff9f1c, #8338ec);
-      color: #fff; font-size: 30px; font-weight: 900;
+      color: #fff; font-size: 28px; font-weight: 900;
       cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
     #clicker-btn:active { transform: scale(0.9); }
-    .clicker-info { text-align: center; font-size: 11px; color: #e2e8f0; line-height: 1.35; }
+    .clicker-info { text-align: center; font-size: 11px; color: #e2e8f0; line-height: 1.3; }
     .clicker-info b { color: #ffd166; }
 
     /* Сенсорное управление для телефона */
@@ -84,41 +84,41 @@
     }
     body.is-touch #touch-controls { display: block; }
     .touch-pad {
-      position: fixed; bottom: 18px; left: 18px; pointer-events: auto;
-      display: grid; grid-template-columns: 56px 56px 56px; grid-template-rows: 56px 56px; gap: 6px;
+      position: fixed; bottom: 14px; left: 14px; pointer-events: auto;
+      display: grid; grid-template-columns: 52px 52px 52px; grid-template-rows: 48px 48px; gap: 6px;
     }
     .t-btn {
-      background: rgba(20, 25, 35, 0.72); border: 1px solid rgba(255,255,255,0.3);
-      border-radius: 14px; color: #fff; font-size: 18px; font-weight: 800;
+      background: rgba(20, 25, 35, 0.78); border: 1px solid rgba(255,255,255,0.34);
+      border-radius: 12px; color: #fff; font-size: 17px; font-weight: 800;
       display: flex; align-items: center; justify-content: center; touch-action: none;
     }
-    .t-btn:active { background: rgba(255, 209, 102, 0.4); }
+    .t-btn:active { background: rgba(255, 209, 102, 0.45); }
     .touch-actions {
-      position: fixed; bottom: 18px; right: 18px; pointer-events: auto;
-      display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+      position: fixed; bottom: 14px; right: 14px; pointer-events: auto;
+      display: flex; flex-direction: column; gap: 6px; align-items: flex-end;
     }
     .t-act {
-      background: rgba(20, 25, 35, 0.8); border: 1px solid #ffd166;
-      border-radius: 12px; padding: 9px 13px; font-size: 12px; font-weight: 800; color: #ffe066;
+      background: rgba(20, 25, 35, 0.84); border: 1px solid #ffd166;
+      border-radius: 11px; padding: 7px 11px; font-size: 11px; font-weight: 800; color: #ffe066;
     }
 
     #center-msg {
-      align-self: center; text-align: center; font-size: 22px; font-weight: 900;
-      text-transform: uppercase; letter-spacing: 1.2px; color: #ffe066;
+      align-self: center; text-align: center; font-size: 20px; font-weight: 900;
+      text-transform: uppercase; letter-spacing: 1px; color: #ffe066;
       text-shadow: 0 4px 18px rgba(0,0,0,0.9); opacity: 0;
       transition: opacity 0.22s, transform 0.22s; transform: scale(0.92); max-width: 82vw;
     }
     #center-msg.show { opacity: 1; transform: scale(1); }
 
     #freecam-badge {
-      position: fixed; top: 92px; left: 50%; transform: translateX(-50%);
+      position: fixed; top: 88px; left: 50%; transform: translateX(-50%);
       background: rgba(244, 114, 182, 0.25); border: 1px solid #f472b6;
-      color: #fbcfe8; padding: 6px 14px; border-radius: 99px;
-      font-size: 12px; font-weight: 800; display: none; z-index: 7;
+      color: #fbcfe8; padding: 5px 12px; border-radius: 99px;
+      font-size: 11px; font-weight: 800; display: none; z-index: 7;
     }
     #freecam-badge.show { display: block; }
 
-    .bottom-bar { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+    .bottom-bar { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
     .controls { font-size: 12px; line-height: 1.5; color: #e2e8f0; }
     .key {
       display: inline-block; background: rgba(255,255,255,0.18);
@@ -126,12 +126,12 @@
       padding: 1px 6px; font-weight: 700; color: #fff; font-size: 11px;
     }
 
-    .speedo { text-align: right; min-width: 145px; }
-    .speed-val { font-size: 40px; font-weight: 900; line-height: 1; color: #fff; }
-    .speed-unit { font-size: 11px; color: #cbd5e1; letter-spacing: 1px; }
+    .speedo { text-align: right; min-width: 130px; }
+    .speed-val { font-size: 34px; font-weight: 900; line-height: 1; color: #fff; }
+    .speed-unit { font-size: 10px; color: #cbd5e1; letter-spacing: 1px; }
     .bar-wrap {
-      width: 100%; height: 8px; background: rgba(255,255,255,0.15);
-      border-radius: 99px; margin-top: 8px; overflow: hidden;
+      width: 100%; height: 7px; background: rgba(255,255,255,0.15);
+      border-radius: 99px; margin-top: 6px; overflow: hidden;
     }
     .bar-fill {
       height: 100%; width: 100%; border-radius: 99px;
@@ -143,21 +143,22 @@
     #cabbage-vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle, transparent 46%, rgba(112, 224, 0, 0.35) 100%); opacity: 0; transition: opacity 0.35s; z-index: 3; }
 
     #minimap {
-      width: 116px; height: 116px; border-radius: 50%;
+      width: 110px; height: 110px; border-radius: 50%;
       background: rgba(15, 30, 20, 0.8); border: 2px solid rgba(255,255,255,0.35);
-      position: relative; overflow: hidden; margin-bottom: 8px;
+      position: relative; overflow: hidden; margin-bottom: 6px;
     }
-    .mm-pond { position: absolute; width: 38px; height: 30px; border-radius: 50%; background: #2ec4b6; top: 15px; right: 16px; opacity: 0.9; }
-    .mm-road { position: absolute; width: 9px; height: 116px; background: #9c7a54; left: 53px; top: 0; opacity: 0.8; }
-    .mm-kiosk { position: absolute; width: 8px; height: 8px; background: #ffbe0b; border: 1px solid #fff; border-radius: 2px; left: 41px; top: 45px; }
+    .mm-pond { position: absolute; width: 36px; height: 28px; border-radius: 50%; background: #2ec4b6; top: 14px; right: 15px; opacity: 0.9; }
+    .mm-road { position: absolute; width: 8px; height: 110px; background: #9c7a54; left: 51px; top: 0; opacity: 0.8; }
+    .mm-kiosk { position: absolute; width: 8px; height: 8px; background: #ffbe0b; border: 1px solid #fff; border-radius: 2px; left: 39px; top: 43px; }
     #mm-player { position: absolute; width: 10px; height: 10px; background: #ff3b30; border: 2px solid #fff; border-radius: 50%; transform: translate(-50%, -50%); }
     .mm-peer { position: absolute; width: 8px; height: 8px; background: #38bdf8; border: 1px solid #fff; border-radius: 50%; transform: translate(-50%, -50%); }
 
     #prompt {
-      position: fixed; bottom: 112px; left: 50%; transform: translateX(-50%);
-      background: rgba(0,0,0,0.82); border: 1px solid #ffbe0b;
-      padding: 9px 18px; border-radius: 99px; font-weight: 700; font-size: 13px;
-      color: #ffe066; opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 6;
+      position: fixed; bottom: 132px; left: 50%; transform: translateX(-50%);
+      background: rgba(0,0,0,0.85); border: 1px solid #ffbe0b;
+      padding: 7px 14px; border-radius: 99px; font-weight: 700; font-size: 12px;
+      color: #ffe066; opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 7;
+      white-space: nowrap;
     }
     #prompt.show { opacity: 1; }
 
@@ -170,32 +171,50 @@
     .modal {
       width: 100%; max-width: 720px; max-height: 85vh; overflow-y: auto;
       background: #161b22; border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 20px; padding: 22px; box-shadow: 0 20px 60px rgba(0,0,0,0.75);
+      border-radius: 20px; padding: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.75);
     }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 12px; margin-bottom: 16px; }
-    .modal-head h2 { font-size: 19px; color: #ffd166; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 12px; margin-bottom: 14px; }
+    .modal-head h2 { font-size: 18px; color: #ffd166; }
     .close-btn { background: rgba(255,255,255,0.12); border: none; color: #fff; width: 34px; height: 34px; border-radius: 10px; font-size: 18px; cursor: pointer; }
-    .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; margin: 14px 0 8px; }
-    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 10px; }
+    .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; margin: 12px 0 8px; }
+    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
     .item-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
-    .item-card h3 { font-size: 15px; color: #fff; }
+    .item-card h3 { font-size: 14px; color: #fff; }
     .item-card p { font-size: 12px; color: #cbd5e1; line-height: 1.35; }
     .item-meta { font-size: 11px; color: #90f1ef; font-weight: 700; }
     .buy-btn { background: linear-gradient(135deg, #ffd166, #f77f00); color: #111; border: none; border-radius: 9px; padding: 8px 10px; font-weight: 800; font-size: 12px; cursor: pointer; }
     .buy-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .mp-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+    .mp-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
     .mp-input { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.25); color: #fff; padding: 8px 12px; border-radius: 10px; font-size: 13px; flex: 1; min-width: 170px; }
     .peer-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
     .peer-item { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 9px 12px; font-size: 13px; display: flex; justify-content: space-between; }
 
     @media (max-width: 768px) {
-      #clicker-box { left: 10px; top: 44%; width: 112px; padding: 8px; }
-      #clicker-btn { width: 56px; height: 56px; font-size: 24px; }
       .controls { display: none; }
-      #minimap { width: 92px; height: 92px; }
-      .mm-pond { width: 28px; height: 22px; top: 12px; right: 12px; }
-      .mm-road { width: 7px; height: 92px; left: 42px; }
-      .mm-kiosk { left: 32px; top: 36px; }
+      #clicker-box {
+        left: 10px; top: auto; bottom: 128px; transform: none;
+        width: 96px; padding: 6px; border-radius: 12px;
+      }
+      #clicker-btn { width: 46px; height: 46px; font-size: 20px; }
+      .clicker-info { font-size: 10px; }
+      .title-badge h1 { font-size: 13px; }
+      .stats { gap: 6px; font-size: 11px; }
+      .stat span { font-size: 13px; }
+      .hud-btn { padding: 5px 8px; font-size: 10px; }
+      #minimap { width: 76px; height: 76px; margin-bottom: 4px; }
+      .mm-pond { width: 24px; height: 19px; top: 10px; right: 10px; }
+      .mm-road { width: 6px; height: 76px; left: 35px; }
+      .mm-kiosk { left: 27px; top: 30px; }
+      .speedo { min-width: 104px; padding: 7px 9px; }
+      .speed-val { font-size: 26px; }
+      .touch-pad {
+        bottom: 12px; left: 12px;
+        grid-template-columns: 46px 46px 46px; grid-template-rows: 42px 42px; gap: 5px;
+      }
+      .t-btn { font-size: 15px; border-radius: 10px; }
+      .touch-actions { bottom: 12px; right: 12px; gap: 5px; }
+      .t-act { padding: 6px 9px; font-size: 10px; }
+      #prompt { bottom: 185px; font-size: 11px; max-width: 92vw; }
     }
   </style>
 </head>
@@ -208,7 +227,7 @@
 
   <!-- Кликер -->
   <div id="clicker-box">
-    <div style="font-weight:800; font-size:11px; color:#c77dff;">КЛИКЕР</div>
+    <div style="font-weight:800; font-size:10px; color:#c77dff;">КЛИКЕР</div>
     <button id="clicker-btn" title="Жми или нажми [E]">🧠</button>
     <div class="clicker-info">
       <div>Клик: <b id="cpc-val">+1</b> 🧠</div>
@@ -216,7 +235,7 @@
     </div>
   </div>
 
-  <!-- Сенсорные кнопки для телефона -->
+  <!-- Сенсорное управление для телефона -->
   <div id="touch-controls">
     <div class="touch-pad">
       <div></div>
@@ -269,13 +288,13 @@
         <div><span class="key">B</span> — магазин &nbsp; <span class="key">M</span> — лавка Газява &amp; Биг Боб &nbsp; <span class="key">C</span> — камера байка &nbsp; <span class="key">R</span> — сброс</div>
       </div>
 
-      <div style="display:flex; flex-direction:column; align-items:flex-end;">
+      <div style="display:flex; flex-direction:column; align-items:flex-end; margin-bottom: 98px;">
         <div id="minimap">
           <div class="mm-road"></div>
           <div class="mm-pond"></div>
           <div class="mm-kiosk"></div>
           <div id="mm-peers"></div>
-          <div id="mm-player" style="left:58px; top:58px;"></div>
+          <div id="mm-player" style="left:55px; top:55px;"></div>
         </div>
         <div class="panel speedo">
           <div class="speed-val" id="speed-val">0</div>
@@ -332,7 +351,7 @@
         <button class="close-btn" id="close-mp-btn">✕</button>
       </div>
       <p style="font-size:12px; color:#cbd5e1; margin-bottom:12px; line-height:1.45;">
-        Сервер: <code>wss://gazyava7.onrender.com</code>. Оба (ты с ПК и кент с телефона) открываете <code>https://den4ik9057.github.io/gazyava7/</code> и жмёте «Подключиться».
+        Сервер: <code>wss://gazyava7.onrender.com</code>. Ник и цвет байка автоматически сохраняются в браузере.
       </p>
       <div class="mp-row">
         <input type="text" class="mp-input" id="mp-ws-url" value="wss://gazyava7.onrender.com" placeholder="wss://gazyava7.onrender.com" />
@@ -352,6 +371,41 @@
     import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
 
     const DEFAULT_WS_URL = 'wss://gazyava7.onrender.com';
+    const STORAGE_NICK_KEY = 'gazyava7_mp_nick_v1';
+    const STORAGE_COLOR_KEY = 'gazyava7_mp_color_v1';
+    const STORAGE_KNOWN_NICKS_KEY = 'gazyava7_mp_known_nicks_v1';
+
+    function loadSavedProfile() {
+      let savedNick = '0ks1de';
+      let savedColor = '#ff5500';
+      try {
+        const n = localStorage.getItem(STORAGE_NICK_KEY);
+        const c = localStorage.getItem(STORAGE_COLOR_KEY);
+        if (n && n.trim()) savedNick = n.trim().slice(0, 18);
+        if (c && /^#[0-9a-fA-F]{6}$/.test(c)) savedColor = c;
+      } catch (_) {}
+      return { savedNick, savedColor };
+    }
+
+    function saveProfile(nick, color) {
+      try {
+        localStorage.setItem(STORAGE_NICK_KEY, nick);
+        localStorage.setItem(STORAGE_COLOR_KEY, color);
+      } catch (_) {}
+    }
+
+    function rememberKnownNick(id, nick, color) {
+      if (!id || !nick) return;
+      try {
+        const raw = localStorage.getItem(STORAGE_KNOWN_NICKS_KEY);
+        const map = raw ? JSON.parse(raw) : {};
+        map[id] = { nick: String(nick).slice(0, 18), color: color || '#38bdf8', seenAt: Date.now() };
+        localStorage.setItem(STORAGE_KNOWN_NICKS_KEY, JSON.stringify(map));
+      } catch (_) {}
+    }
+
+    const { savedNick, savedColor } = loadSavedProfile();
+
     const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
     if (isTouchDevice) document.body.classList.add('is-touch');
 
@@ -695,7 +749,7 @@
       return { root, body, frontWheel, rearWheel, frameMat, labelObj };
     }
 
-    const playerBike = buildBikeMesh(0xff5500, 0x1d3557, 0xe63946);
+    const playerBike = buildBikeMesh(savedColor, 0x1d3557, 0xe63946);
     const bike = playerBike.root;
     const bikeBody = playerBike.body;
     const frontWheel = playerBike.frontWheel;
@@ -827,9 +881,14 @@
     let socket = null;
     let isConnectedWs = false;
     let reconnectTimer = null;
-    let myNick = '0ks1de';
-    let myBikeColor = '#ff5500';
+    let myNick = savedNick;
+    let myBikeColor = savedColor;
     const remotePlayers = new Map();
+
+    const nickInputEl = document.getElementById('mp-nick-input');
+    const colorInputEl = document.getElementById('mp-color-input');
+    nickInputEl.value = myNick;
+    colorInputEl.value = myBikeColor;
 
     function setWsStatus(text, color = '#ffbe0b') {
       const el = document.getElementById('ws-status-text');
@@ -934,8 +993,10 @@
     function upsertRemotePlayer(p) {
       if (!p || !p.id) return;
       let entry = remotePlayers.get(p.id);
-      const nickStr = p.nick || 'Игрок';
-      const colorStr = p.color || '#38bdf8';
+      const nickStr = (p.nick && String(p.nick).trim()) ? String(p.nick).trim().slice(0, 18) : (entry ? entry.nick : 'Игрок');
+      const colorStr = p.color || (entry ? entry.color : '#38bdf8');
+      rememberKnownNick(p.id, nickStr, colorStr);
+
       if (!entry) {
         const m = buildBikeMesh(colorStr, 0x22223b, 0xffd166, nickStr);
         scene.add(m.root);
@@ -1334,15 +1395,20 @@
       connectWebSocket(document.getElementById('mp-ws-url').value, true);
     };
 
-    document.getElementById('mp-apply-btn').onclick = () => {
-      const val = document.getElementById('mp-nick-input').value.trim();
+    function applyProfileFromInputs() {
+      const val = nickInputEl.value.trim().slice(0, 18);
       myNick = val || '0ks1de';
-      myBikeColor = document.getElementById('mp-color-input').value;
+      myBikeColor = colorInputEl.value || '#ff5500';
+      nickInputEl.value = myNick;
+      saveProfile(myNick, myBikeColor);
       playerBike.frameMat.color.set(myBikeColor);
       sendCurrentState();
       renderPeerList();
-      showMessage(`ПРОФИЛЬ: ${myNick}`, 1.4);
-    };
+      showMessage(`СОХРАНЁН ПРОФИЛЬ: ${myNick}`, 1.4);
+    }
+
+    document.getElementById('mp-apply-btn').onclick = applyProfileFromInputs;
+    nickInputEl.addEventListener('change', applyProfileFromInputs);
 
     // Сенсорные кнопки для телефона
     document.querySelectorAll('.t-btn[data-key]').forEach(btn => {
@@ -1607,21 +1673,18 @@
       bike.position.copy(pos);
       bike.rotation.y = heading;
 
-      // Отправка координат на WebSocket-сервер
       wsSendTimer += dt;
       if (isConnectedWs && socket && socket.readyState === WebSocket.OPEN && wsSendTimer >= 0.07) {
         wsSendTimer = 0;
         sendCurrentState();
       }
 
-      // Обновление 3D моделей живых игроков
       remotePlayers.forEach(p => {
         p.meshObj.root.position.lerp(new THREE.Vector3(p.x, p.y || 0, p.z), Math.min(1, dt * 14));
         p.meshObj.root.rotation.y = p.heading || 0;
         p.meshObj.body.rotation.x = p.wheelie ? -0.45 : 0;
       });
 
-      // Пэтрик «капусточка»
       const petrikTargetX = pos.x - Math.sin(heading) * 3.1 + Math.cos(heading) * 1.45;
       const petrikTargetZ = pos.z - Math.cos(heading) * 3.1 - Math.sin(heading) * 1.45;
       petrik.position.x += (petrikTargetX - petrik.position.x) * Math.min(1, dt * 6.2);
@@ -1668,9 +1731,9 @@
       }
 
       speedEl.textContent = freeCamActive ? 'FREE' : Math.abs(Math.round(speed * 3.1));
-      const mapSize = isTouchDevice ? 92 : 116;
+      const mapSize = window.innerWidth <= 768 ? 76 : 110;
       const center = mapSize / 2;
-      const scaleMap = (mapSize / 2) - 6;
+      const scaleMap = (mapSize / 2) - 5;
 
       mmPlayer.style.left = `${center + (pos.x / 120) * scaleMap}px`;
       mmPlayer.style.top = `${center + (pos.z / 120) * scaleMap}px`;
