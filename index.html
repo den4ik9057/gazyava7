@@ -473,6 +473,9 @@
     const STORAGE_KNOWN_NICKS_KEY = 'gazyava7_mp_known_nicks_v1';
     const STORAGE_HUD_PREFIX = 'gazyava7_hud_layout_v1_';
 
+    // Подставь сюда свою полную data:image/jpeg;base64,... строку при необходимости
+    const PETRIK_PHOTO_DATA_URL = '';
+
     function loadSavedProfile() {
       let savedNick = '0ks1de';
       let savedColor = '#ff5500';
@@ -1076,56 +1079,31 @@
 
     scene.add(bike);
 
-    // === ПЭТРИК «КАПУСТОЧКА» ===
+    // === ПЭТРИК — БЕЛЫЙ КУБ С ПРИКРЕПЛЁННЫМ ФОТО ===
     const petrik = new THREE.Group();
-    const petrikFurMat = new THREE.MeshStandardMaterial({ color: 0x9e8268, roughness: 0.85 });
-    const petrikBellyMat = new THREE.MeshStandardMaterial({ color: 0xf8f9fa, roughness: 0.9 });
-    const earTipMat = new THREE.MeshStandardMaterial({ color: 0x2b2d42, roughness: 0.8 });
+    const petrikCubeMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.55,
+      metalness: 0.05
+    });
 
-    const petrikBody = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.85, 0.52), petrikFurMat);
-    petrikBody.position.y = 0.55;
-    petrikBody.castShadow = true;
-    petrik.add(petrikBody);
+    if (PETRIK_PHOTO_DATA_URL) {
+      const loader = new THREE.TextureLoader();
+      loader.load(PETRIK_PHOTO_DATA_URL, (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        petrikCubeMat.map = tex;
+        petrikCubeMat.needsUpdate = true;
+      });
+    }
 
-    const petrikBelly = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.65, 0.16), petrikBellyMat);
-    petrikBelly.position.set(0, 0.52, 0.24);
-    petrik.add(petrikBelly);
-
-    const petrikHead = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.52, 0.48), petrikFurMat);
-    petrikHead.position.set(0, 1.18, 0.08);
-    petrikHead.castShadow = true;
-    petrik.add(petrikHead);
-
-    const earGeo = new THREE.BoxGeometry(0.14, 0.92, 0.08);
-    const earLeft = new THREE.Mesh(earGeo, petrikFurMat);
-    earLeft.position.set(-0.14, 1.82, 0.02);
-    earLeft.rotation.z = 0.12;
-    earLeft.castShadow = true;
-    petrik.add(earLeft);
-
-    const tipLeft = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.22, 0.085), earTipMat);
-    tipLeft.position.set(-0.16, 2.22, 0.02);
-    tipLeft.rotation.z = 0.12;
-    petrik.add(tipLeft);
-
-    const earRight = new THREE.Mesh(earGeo, petrikFurMat);
-    earRight.position.set(0.14, 1.82, 0.02);
-    earRight.rotation.z = -0.18;
-    earRight.castShadow = true;
-    petrik.add(earRight);
-
-    const tipRight = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.22, 0.085), earTipMat);
-    tipRight.position.set(0.17, 2.22, 0.02);
-    tipRight.rotation.z = -0.18;
-    petrik.add(tipRight);
-
-    const cabbageMesh = new THREE.Mesh(
-      new THREE.DodecahedronGeometry(0.32, 0),
-      new THREE.MeshStandardMaterial({ color: 0x55a630, emissive: 0x1b4332, emissiveIntensity: 0.25, roughness: 0.6 })
+    const petrikCube = new THREE.Mesh(
+      new THREE.BoxGeometry(1.35, 1.35, 1.35),
+      petrikCubeMat
     );
-    cabbageMesh.position.set(0.48, 0.34, 0.38);
-    cabbageMesh.castShadow = true;
-    petrik.add(cabbageMesh);
+    petrikCube.position.y = 0.85;
+    petrikCube.castShadow = true;
+    petrikCube.receiveShadow = true;
+    petrik.add(petrikCube);
 
     scene.add(petrik);
 
@@ -1508,7 +1486,7 @@
       brainPoints += bonusBrain;
       score += bonusRep;
       cabbageVignette.style.opacity = '1';
-      cabbageMesh.scale.setScalar(1.55);
+      petrikCube.scale.setScalar(1.35);
       updateHud();
       showMessage(`ПЭТРИК ХРУСТИТ КАПУСТОЧКОЙ! +${bonusBrain} 🧠 и +${bonusRep} РЕСПЕКТ`, 2.3);
     }
@@ -1924,10 +1902,10 @@
 
       if (cabbageTimer > 0) {
         cabbageTimer -= dt;
-        cabbageMesh.scale.lerp(new THREE.Vector3(1.25, 1.25, 1.25), Math.min(1, dt * 6));
+        petrikCube.scale.lerp(new THREE.Vector3(1.15, 1.15, 1.15), Math.min(1, dt * 6));
         if (cabbageTimer <= 0) {
           cabbageVignette.style.opacity = '0';
-          cabbageMesh.scale.setScalar(1);
+          petrikCube.scale.setScalar(1);
           updateHud();
         }
       }
@@ -2066,8 +2044,6 @@
       petrik.position.z += (petrikTargetZ - petrik.position.z) * Math.min(1, dt * 6.2);
       petrik.position.y = Math.abs(Math.sin(nowSec * 8.5)) * 0.65;
       petrik.rotation.y = heading;
-      earLeft.rotation.x = Math.sin(nowSec * 9) * 0.18;
-      earRight.rotation.x = -Math.sin(nowSec * 9) * 0.18;
 
       spawnedBrainrots.forEach(br => {
         const ud = br.userData;
