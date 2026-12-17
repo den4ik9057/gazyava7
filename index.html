@@ -117,38 +117,29 @@
     .clicker-info { text-align: center; font-size: 11px; color: #e2e8f0; line-height: 1.3; }
     .clicker-info b { color: #ffd166; }
 
-    /* Аналоговые стики для телефона */
-    #touch-sticks {
-      bottom: 14px; left: 14px; z-index: 8; display: none;
-      gap: 14px; align-items: center;
+    /* Один аналоговый стик для телефона */
+    #touch-stick-wrap {
+      bottom: 16px; left: 16px; z-index: 8; display: none;
     }
-    body.is-touch #touch-sticks { display: flex; }
-    body.hud-edit-mode #touch-sticks { display: flex; }
+    body.is-touch #touch-stick-wrap { display: block; }
+    body.hud-edit-mode #touch-stick-wrap { display: block; }
 
     .stick-base {
-      width: 84px; height: 84px; border-radius: 50%;
-      background: rgba(15, 23, 42, 0.72);
-      border: 2px solid rgba(255, 255, 255, 0.28);
-      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.65), 0 8px 20px rgba(0, 0, 0, 0.45);
+      width: 96px; height: 96px; border-radius: 50%;
+      background: rgba(15, 23, 42, 0.74);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.7), 0 8px 22px rgba(0, 0, 0, 0.5);
       position: relative;
       touch-action: none;
     }
-    .stick-label {
-      position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%);
-      font-size: 8px; font-weight: 800; letter-spacing: 0.6px;
-      color: rgba(255, 255, 255, 0.55); pointer-events: none; text-transform: uppercase;
-    }
     .stick-knob {
-      width: 36px; height: 36px; border-radius: 50%;
+      width: 40px; height: 40px; border-radius: 50%;
       position: absolute; top: 50%; left: 50%;
       transform: translate(-50%, -50%);
       background: radial-gradient(circle at 32% 30%, #ffd166, #f77f00);
       border: 2px solid #fff;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
       pointer-events: none;
-    }
-    #stick-steer .stick-knob {
-      background: radial-gradient(circle at 32% 30%, #90e0ef, #0077b6);
     }
 
     #touch-actions {
@@ -302,9 +293,9 @@
       .speed-val { font-size: 18px; }
       .speed-unit { font-size: 8px; }
       .bar-wrap { height: 5px; margin-top: 3px; }
-      #touch-sticks { bottom: 10px; left: 10px; gap: 10px; }
-      .stick-base { width: 74px; height: 74px; }
-      .stick-knob { width: 32px; height: 32px; }
+      #touch-stick-wrap { bottom: 14px; left: 14px; }
+      .stick-base { width: 88px; height: 88px; }
+      .stick-knob { width: 36px; height: 36px; }
       #touch-actions { bottom: 10px; right: 10px; gap: 4px; }
       .t-act { padding: 6px 8px; font-size: 10px; }
     }
@@ -354,14 +345,9 @@
       </div>
     </div>
 
-    <!-- Аналоговые стики для телефона -->
-    <div id="touch-sticks" class="hud-item" data-hud-id="touchSticks" data-hud-name="Стики управления">
-      <div id="stick-throttle" class="stick-base">
-        <span class="stick-label">ГАЗ/ТОРМОЗ</span>
-        <div class="stick-knob"></div>
-      </div>
-      <div id="stick-steer" class="stick-base">
-        <span class="stick-label">РУЛЬ</span>
+    <!-- Один аналоговый стик для телефона -->
+    <div id="touch-stick-wrap" class="hud-item" data-hud-id="touchStick" data-hud-name="Стик управления">
+      <div id="joy-stick" class="stick-base">
         <div class="stick-knob"></div>
       </div>
     </div>
@@ -570,11 +556,10 @@
       } catch (_) {}
     }
 
-    function resetSticksVisual() {
-      stickThrottleInput = 0;
-      stickSteerInput = 0;
-      throttleKnob.style.transform = 'translate(-50%, -50%)';
-      steerKnob.style.transform = 'translate(-50%, -50%)';
+    function resetStickVisual() {
+      stickX = 0;
+      stickY = 0;
+      stickKnob.style.transform = 'translate(-50%, -50%)';
     }
 
     function loadHudLayout() {
@@ -626,7 +611,7 @@
       const btn = document.getElementById('toggle-hud-edit-btn');
       btn.classList.toggle('active-mode', hudEditMode);
       if (hudEditMode) {
-        resetSticksVisual();
+        resetStickVisual();
         if (!selectedHudId && hudItems.length > 0) selectedHudId = hudItems[0].dataset.hudId;
         showMessage('РЕЖИМ НАСТРОЙКИ HUD: ТАЩИ ЭЛЕМЕНТЫ', 1.6);
       } else {
@@ -1732,53 +1717,19 @@
     document.getElementById('mp-apply-btn').onclick = applyProfileFromInputs;
     nickInputEl.addEventListener('change', applyProfileFromInputs);
 
-    // === АНАЛОГОВЫЕ ВИРТУАЛЬНЫЕ СТИКИ ДЛЯ ТЕЛЕФОНА ===
-    const throttleBase = document.getElementById('stick-throttle');
-    const throttleKnob = throttleBase.querySelector('.stick-knob');
-    const steerBase = document.getElementById('stick-steer');
-    const steerKnob = steerBase.querySelector('.stick-knob');
+    // === ОДИН АНАЛОГОВЫЙ СТИК ДЛЯ ТЕЛЕФОНА ===
+    const stickBase = document.getElementById('joy-stick');
+    const stickKnob = stickBase.querySelector('.stick-knob');
 
-    let stickThrottleInput = 0; // -1 (назад) .. +1 (вперёд)
-    let stickSteerInput = 0;    // -1 (влево) .. +1 (вправо)
-    let activeStickId = null;
-    let activeStickPointerId = null;
+    let stickX = 0; // -1 (влево) .. +1 (вправо)
+    let stickY = 0; // -1 (вверх / газ) .. +1 (вниз / назад)
+    let stickPointerId = null;
 
-    function bindVirtualStick(baseEl, knobEl, stickType) {
-      baseEl.addEventListener('pointerdown', (e) => {
-        if (hudEditMode) return;
-        e.preventDefault();
-        e.stopPropagation();
-        activeStickId = stickType;
-        activeStickPointerId = e.pointerId;
-        baseEl.setPointerCapture(e.pointerId);
-        updateStickFromClientPos(baseEl, knobEl, stickType, e.clientX, e.clientY);
-      });
-
-      baseEl.addEventListener('pointermove', (e) => {
-        if (hudEditMode || activeStickId !== stickType || e.pointerId !== activeStickPointerId) return;
-        e.preventDefault();
-        updateStickFromClientPos(baseEl, knobEl, stickType, e.clientX, e.clientY);
-      });
-
-      const releaseStick = (e) => {
-        if (activeStickId === stickType && e.pointerId === activeStickPointerId) {
-          activeStickId = null;
-          activeStickPointerId = null;
-          if (stickType === 'throttle') stickThrottleInput = 0;
-          else stickSteerInput = 0;
-          knobEl.style.transform = 'translate(-50%, -50%)';
-        }
-      };
-
-      baseEl.addEventListener('pointerup', releaseStick);
-      baseEl.addEventListener('pointercancel', releaseStick);
-    }
-
-    function updateStickFromClientPos(baseEl, knobEl, stickType, clientX, clientY) {
-      const rect = baseEl.getBoundingClientRect();
+    function updateJoyStick(clientX, clientY) {
+      const rect = stickBase.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
-      const maxOffset = Math.max(14, rect.width * 0.34);
+      const maxOffset = Math.max(16, rect.width * 0.35);
 
       let dx = clientX - cx;
       let dy = clientY - cy;
@@ -1788,20 +1739,35 @@
         dy = (dy / dist) * maxOffset;
       }
 
-      knobEl.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-
-      const nx = dx / maxOffset; // -1 .. +1
-      const ny = dy / maxOffset; // -1 .. +1 (вверх = отрицательный dy)
-
-      if (stickType === 'throttle') {
-        stickThrottleInput = -ny;
-      } else {
-        stickSteerInput = nx;
-      }
+      stickKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+      stickX = dx / maxOffset;
+      stickY = dy / maxOffset;
     }
 
-    bindVirtualStick(throttleBase, throttleKnob, 'throttle');
-    bindVirtualStick(steerBase, steerKnob, 'steer');
+    stickBase.addEventListener('pointerdown', (e) => {
+      if (hudEditMode) return;
+      e.preventDefault();
+      e.stopPropagation();
+      stickPointerId = e.pointerId;
+      stickBase.setPointerCapture(e.pointerId);
+      updateJoyStick(e.clientX, e.clientY);
+    });
+
+    stickBase.addEventListener('pointermove', (e) => {
+      if (hudEditMode || e.pointerId !== stickPointerId) return;
+      e.preventDefault();
+      updateJoyStick(e.clientX, e.clientY);
+    });
+
+    const releaseJoyStick = (e) => {
+      if (e.pointerId === stickPointerId) {
+        stickPointerId = null;
+        resetStickVisual();
+      }
+    };
+
+    stickBase.addEventListener('pointerup', releaseJoyStick);
+    stickBase.addEventListener('pointercancel', releaseJoyStick);
 
     document.getElementById('t-wheelie').onclick = () => { if (!hudEditMode) keys['Space'] = !keys['Space']; };
     document.getElementById('t-gaz').onclick = useGazyava;
@@ -1992,8 +1958,10 @@
           ).normalize();
           const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
 
-          const camFwdInput = ((keys['KeyW'] || keys['ArrowUp']) ? 1 : 0) - ((keys['KeyS'] || keys['ArrowDown']) ? 1 : 0) + stickThrottleInput;
-          const camRightInput = ((keys['KeyD'] || keys['ArrowRight']) ? 1 : 0) - ((keys['KeyA'] || keys['ArrowLeft']) ? 1 : 0) + stickSteerInput;
+          const stickFwd = Math.abs(stickY) > 0.08 ? -stickY : 0;
+          const stickSide = Math.abs(stickX) > 0.08 ? stickX : 0;
+          const camFwdInput = ((keys['KeyW'] || keys['ArrowUp']) ? 1 : 0) - ((keys['KeyS'] || keys['ArrowDown']) ? 1 : 0) + stickFwd;
+          const camRightInput = ((keys['KeyD'] || keys['ArrowRight']) ? 1 : 0) - ((keys['KeyA'] || keys['ArrowLeft']) ? 1 : 0) + stickSide;
 
           freeCamPos.addScaledVector(forward, Math.max(-1, Math.min(1, camFwdInput)) * moveSpeed * dt);
           freeCamPos.addScaledVector(right, Math.max(-1, Math.min(1, camRightInput)) * moveSpeed * dt);
@@ -2022,7 +1990,8 @@
           const accel = 26 * turbo;
 
           const keyThrottle = ((keys['KeyW'] || keys['ArrowUp']) ? 1 : 0) - ((keys['KeyS'] || keys['ArrowDown']) ? 1 : 0);
-          const throttle = Math.abs(stickThrottleInput) > 0.08 ? stickThrottleInput : keyThrottle;
+          const stickThrottle = Math.abs(stickY) > 0.08 ? -stickY : 0;
+          const throttle = Math.abs(stickThrottle) > 0.05 ? stickThrottle : keyThrottle;
 
           if (throttle > 0.05) {
             speed += accel * throttle * dt;
@@ -2035,7 +2004,8 @@
           speed = Math.max(-10, Math.min(maxSpeed, speed));
 
           const keyTurn = ((keys['KeyA'] || keys['ArrowLeft']) ? 1 : 0) - ((keys['KeyD'] || keys['ArrowRight']) ? 1 : 0);
-          const steerInput = Math.abs(stickSteerInput) > 0.08 ? -stickSteerInput : keyTurn;
+          const stickTurn = Math.abs(stickX) > 0.08 ? -stickX : 0;
+          const steerInput = Math.abs(stickTurn) > 0.05 ? stickTurn : keyTurn;
 
           if (Math.abs(speed) > 0.6) {
             heading += steerInput * 2.15 * dt * Math.sign(speed);
