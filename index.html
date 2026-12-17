@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ГАЗЯВА 7: Реальный Мультиплеер (ПК + Телефон) и Фрикам</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body { overflow: hidden; background: #111; font-family: 'Segoe UI', Roboto, sans-serif; color: #fff; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+
+    /* HUD */
+    #hud {
+      position: fixed; inset: 0; pointer-events: none;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 14px;
+      z-index: 5;
+    }
+    .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .panel {
+      background: rgba(15, 20, 25, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+    }
+    .title-badge h1 {
+      font-size: 17px; letter-spacing: 0.8px; color: #ffd166;
+      text-shadow: 0 2px 10px rgba(255, 209, 102, 0.45);
+    }
+    .title-badge p { font-size: 11px; color: #d0d7de; margin-top: 2px; }
+
+    .stats { display: flex; gap: 12px; font-size: 13px; font-weight: 700; flex-wrap: wrap; align-items: center; }
+    .stat span { color: #ffd166; font-size: 16px; margin-left: 4px; }
+    .stat.brain span { color: #c77dff; }
+    .stat.fish span { color: #4ecdc4; }
+    .stat.gaz span { color: #ff6b6b; }
+    .stat.bob span { color: #ffbe0b; }
+    .stat.cabbage span { color: #70e000; }
+    .stat.mp span { color: #38bdf8; }
+
+    .hud-btns { display: flex; gap: 7px; pointer-events: auto; margin-top: 8px; flex-wrap: wrap; }
+    .hud-btn {
+      background: linear-gradient(135deg, #2b2d42, #1a1b26);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #fff; padding: 7px 11px; border-radius: 10px;
+      font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .hud-btn:hover { border-color: #ffd166; }
+    .hud-btn.active-mode { background: linear-gradient(135deg, #00b4d8, #0077b6); border-color: #90e0ef; }
+    .hud-btn.shop { border-color: #c77dff; }
+    .hud-btn.bobshop { border-color: #ffbe0b; color: #ffe680; }
+    .hud-btn.clicker { border-color: #4ecdc4; color: #90f1ef; }
+    .hud-btn.petrik { border-color: #70e000; color: #ccff33; }
+    .hud-btn.mp { border-color: #38bdf8; color: #bae6fd; }
+    .hud-btn.freecam { border-color: #f472b6; color: #fbcfe8; }
+
+    /* Кликер слева */
+    #clicker-box {
+      position: fixed; left: 14px; top: 52%; transform: translateY(-50%);
+      z-index: 6; pointer-events: auto;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      background: rgba(15, 18, 28, 0.84);
+      border: 1px solid rgba(199, 125, 255, 0.45);
+      border-radius: 16px; padding: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.55);
+      width: 146px;
+    }
+    #clicker-btn {
+      width: 74px; height: 74px; border-radius: 50%;
+      border: 3px solid #ffd166;
+      background: radial-gradient(circle at 30% 30%, #ff9f1c, #8338ec);
+      color: #fff; font-size: 30px; font-weight: 900;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    #clicker-btn:active { transform: scale(0.9); }
+    .clicker-info { text-align: center; font-size: 11px; color: #e2e8f0; line-height: 1.35; }
+    .clicker-info b { color: #ffd166; }
+
+    /* Сенсорное управление для телефона */
+    #touch-controls {
+      position: fixed; inset: 0; pointer-events: none; z-index: 8; display: none;
+    }
+    body.is-touch #touch-controls { display: block; }
+    .touch-pad {
+      position: fixed; bottom: 18px; left: 18px; pointer-events: auto;
+      display: grid; grid-template-columns: 56px 56px 56px; grid-template-rows: 56px 56px; gap: 6px;
+    }
+    .t-btn {
+      background: rgba(20, 25, 35, 0.72); border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 14px; color: #fff; font-size: 18px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; touch-action: none;
+    }
+    .t-btn:active { background: rgba(255, 209, 102, 0.4); }
+    .touch-actions {
+      position: fixed; bottom: 18px; right: 18px; pointer-events: auto;
+      display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+    }
+    .t-act {
+      background: rgba(20, 25, 35, 0.8); border: 1px solid #ffd166;
+      border-radius: 12px; padding: 9px 13px; font-size: 12px; font-weight: 800; color: #ffe066;
+    }
+
+    #center-msg {
+      align-self: center; text-align: center; font-size: 22px; font-weight: 900;
+      text-transform: uppercase; letter-spacing: 1.2px; color: #ffe066;
+      text-shadow: 0 4px 18px rgba(0,0,0,0.9); opacity: 0;
+      transition: opacity 0.22s, transform 0.22s; transform: scale(0.92); max-width: 82vw;
+    }
+    #center-msg.show { opacity: 1; transform: scale(1); }
+
+    #freecam-badge {
+      position: fixed; top: 92px; left: 50%; transform: translateX(-50%);
+      background: rgba(244, 114, 182, 0.25); border: 1px solid #f472b6;
+      color: #fbcfe8; padding: 6px 14px; border-radius: 99px;
+      font-size: 12px; font-weight: 800; display: none; z-index: 7;
+    }
+    #freecam-badge.show { display: block; }
+
+    .bottom-bar { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+    .controls { font-size: 12px; line-height: 1.5; color: #e2e8f0; }
+    .key {
+      display: inline-block; background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.35); border-radius: 6px;
+      padding: 1px 6px; font-weight: 700; color: #fff; font-size: 11px;
+    }
+
+    .speedo { text-align: right; min-width: 145px; }
+    .speed-val { font-size: 40px; font-weight: 900; line-height: 1; color: #fff; }
+    .speed-unit { font-size: 11px; color: #cbd5e1; letter-spacing: 1px; }
+    .bar-wrap {
+      width: 100%; height: 8px; background: rgba(255,255,255,0.15);
+      border-radius: 99px; margin-top: 8px; overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%; width: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, #ff9f1c, #ffbf69); transition: width 0.1s;
+    }
+
+    #gaz-vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle, transparent 42%, rgba(255, 166, 0, 0.45) 100%); opacity: 0; transition: opacity 0.35s; z-index: 3; }
+    #bob-vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle, transparent 48%, rgba(199, 125, 255, 0.35) 100%); opacity: 0; transition: opacity 0.35s; z-index: 3; }
+    #cabbage-vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle, transparent 46%, rgba(112, 224, 0, 0.35) 100%); opacity: 0; transition: opacity 0.35s; z-index: 3; }
+
+    #minimap {
+      width: 116px; height: 116px; border-radius: 50%;
+      background: rgba(15, 30, 20, 0.8); border: 2px solid rgba(255,255,255,0.35);
+      position: relative; overflow: hidden; margin-bottom: 8px;
+    }
+    .mm-pond { position: absolute; width: 38px; height: 30px; border-radius: 50%; background: #2ec4b6; top: 15px; right: 16px; opacity: 0.9; }
+    .mm-road { position: absolute; width: 9px; height: 116px; background: #9c7a54; left: 53px; top: 0; opacity: 0.8; }
+    .mm-kiosk { position: absolute; width: 8px; height: 8px; background: #ffbe0b; border: 1px solid #fff; border-radius: 2px; left: 41px; top: 45px; }
+    #mm-player { position: absolute; width: 10px; height: 10px; background: #ff3b30; border: 2px solid #fff; border-radius: 50%; transform: translate(-50%, -50%); }
+    .mm-peer { position: absolute; width: 8px; height: 8px; background: #38bdf8; border: 1px solid #fff; border-radius: 50%; transform: translate(-50%, -50%); }
+
+    #prompt {
+      position: fixed; bottom: 112px; left: 50%; transform: translateX(-50%);
+      background: rgba(0,0,0,0.82); border: 1px solid #ffbe0b;
+      padding: 9px 18px; border-radius: 99px; font-weight: 700; font-size: 13px;
+      color: #ffe066; opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 6;
+    }
+    #prompt.show { opacity: 1; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center;
+      z-index: 20; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 720px; max-height: 85vh; overflow-y: auto;
+      background: #161b22; border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 20px; padding: 22px; box-shadow: 0 20px 60px rgba(0,0,0,0.75);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 12px; margin-bottom: 16px; }
+    .modal-head h2 { font-size: 19px; color: #ffd166; }
+    .close-btn { background: rgba(255,255,255,0.12); border: none; color: #fff; width: 34px; height: 34px; border-radius: 10px; font-size: 18px; cursor: pointer; }
+    .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; margin: 14px 0 8px; }
+    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 10px; }
+    .item-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .item-card h3 { font-size: 15px; color: #fff; }
+    .item-card p { font-size: 12px; color: #cbd5e1; line-height: 1.35; }
+    .item-meta { font-size: 11px; color: #90f1ef; font-weight: 700; }
+    .buy-btn { background: linear-gradient(135deg, #ffd166, #f77f00); color: #111; border: none; border-radius: 9px; padding: 8px 10px; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .buy-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .mp-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+    .mp-input { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.25); color: #fff; padding: 8px 12px; border-radius: 10px; font-size: 13px; flex: 1; min-width: 170px; }
+    .peer-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .peer-item { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 9px 12px; font-size: 13px; display: flex; justify-content: space-between; }
+
+    @media (max-width: 768px) {
+      #clicker-box { left: 10px; top: 44%; width: 112px; padding: 8px; }
+      #clicker-btn { width: 56px; height: 56px; font-size: 24px; }
+      .controls { display: none; }
+      #minimap { width: 92px; height: 92px; }
+      .mm-pond { width: 28px; height: 22px; top: 12px; right: 12px; }
+      .mm-road { width: 7px; height: 92px; left: 42px; }
+      .mm-kiosk { left: 32px; top: 36px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="gaz-vignette"></div>
+  <div id="bob-vignette"></div>
+  <div id="cabbage-vignette"></div>
+  <div id="freecam-badge">СВОБОДНАЯ КАМЕРА: WASD + Q/E (или Space/Shift), ПКМ — обзор, [V] — выход</div>
+
+  <!-- Кликер -->
+  <div id="clicker-box">
+    <div style="font-weight:800; font-size:11px; color:#c77dff;">КЛИКЕР</div>
+    <button id="clicker-btn" title="Жми или нажми [E]">🧠</button>
+    <div class="clicker-info">
+      <div>Клик: <b id="cpc-val">+1</b> 🧠</div>
+      <div>П/сек: <b id="pps-val">0</b></div>
+    </div>
+  </div>
+
+  <!-- Сенсорные кнопки для телефона -->
+  <div id="touch-controls">
+    <div class="touch-pad">
+      <div></div>
+      <div class="t-btn" data-key="KeyW">▲</div>
+      <div></div>
+      <div class="t-btn" data-key="KeyA">◀</div>
+      <div class="t-btn" data-key="KeyS">▼</div>
+      <div class="t-btn" data-key="KeyD">▶</div>
+    </div>
+    <div class="touch-actions">
+      <div class="t-act" id="t-wheelie">Вилли</div>
+      <div class="t-act" id="t-gaz">Газява</div>
+      <div class="t-act" id="t-bob">Биг Боб</div>
+      <div class="t-act" id="t-petrik">Пэтрик 🥬</div>
+    </div>
+  </div>
+
+  <div id="hud">
+    <div class="top-bar">
+      <div class="panel title-badge">
+        <h1>ГАЗЯВА 7: МУЛЬТИПЛЕЕР (ПК + ТЕЛЕФОН) &amp; ФРИКАМ</h1>
+        <p>Статус сети: <b id="ws-status-text" style="color:#ffbe0b;">Оффлайн (нажми [U] и подключи сервер)</b></p>
+        <div class="hud-btns">
+          <button class="hud-btn mp" id="open-mp-btn">[U] Сервер / Игроки (<span id="mp-count-btn">1</span>)</button>
+          <button class="hud-btn freecam" id="freecam-btn">[V] Свободная камера</button>
+          <button class="hud-btn petrik" id="feed-petrik-btn">[P] Пэтрику капусточку 🥬 (<span id="cabbage-btn-count">3</span>)</button>
+          <button class="hud-btn shop" id="open-shop-btn">[B] Магазин</button>
+          <button class="hud-btn bobshop" id="open-bob-btn">[M] Газява &amp; Биг Боб</button>
+          <button class="hud-btn clicker" id="eat-bob-btn">[H] Биг Боб (<span id="bob-count-btn">1</span>)</button>
+        </div>
+      </div>
+
+      <div class="panel stats">
+        <div class="stat mp">Онлайн:<span id="mp-val">1</span></div>
+        <div class="stat brain">Брейнроты:<span id="brain-val">0</span></div>
+        <div class="stat">Респект:<span id="score-val">0</span></div>
+        <div class="stat cabbage">Капусточка:<span id="cabbage-val">3</span></div>
+        <div class="stat fish">Улов:<span id="fish-val">0</span></div>
+        <div class="stat gaz">Газява:<span id="gaz-val">3</span></div>
+        <div class="stat bob">Биг Боб:<span id="bob-val">1</span></div>
+      </div>
+    </div>
+
+    <div id="center-msg">ВИЛЛИ +50</div>
+
+    <div class="bottom-bar">
+      <div class="panel controls">
+        <div><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> — байк &nbsp; <span class="key">Space</span> — вилли &nbsp; <span class="key">V</span> — свободная камера &nbsp; <span class="key">U</span> — мультиплеер</div>
+        <div><span class="key">E</span> — кликер &nbsp; <span class="key">P</span> — Пэтрик капусточка &nbsp; <span class="key">G</span> — газява &nbsp; <span class="key">H</span> — Биг Боб &nbsp; <span class="key">F</span> — рыбалка</div>
+        <div><span class="key">B</span> — магазин &nbsp; <span class="key">M</span> — лавка Газява &amp; Биг Боб &nbsp; <span class="key">C</span> — камера байка &nbsp; <span class="key">R</span> — сброс</div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; align-items:flex-end;">
+        <div id="minimap">
+          <div class="mm-road"></div>
+          <div class="mm-pond"></div>
+          <div class="mm-kiosk"></div>
+          <div id="mm-peers"></div>
+          <div id="mm-player" style="left:58px; top:58px;"></div>
+        </div>
+        <div class="panel speedo">
+          <div class="speed-val" id="speed-val">0</div>
+          <div class="speed-unit">КМ/Ч • СТАНТ-БАЙК</div>
+          <div class="bar-wrap"><div class="bar-fill" id="boost-bar"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="prompt">Подъехал к лавке! Нажми [M] (Газява и Орэшки Биг Боб)</div>
+
+  <!-- Модальное окно 1: Магазин -->
+  <div class="modal-backdrop" id="shop-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>МАГАЗИН СЕЛА — КЛИКЕР, БРЕЙНРОТЫ, ПИТОМЦЫ И ПЭТРИК</h2>
+        <button class="close-btn" id="close-shop-btn">✕</button>
+      </div>
+      <div style="font-size:14px; margin-bottom:8px;">
+        Твой баланс: <b style="color:#c77dff;" id="shop-brain-balance">0</b> 🧠 &nbsp;|&nbsp;
+        Респект: <b style="color:#ffd166;" id="shop-rep-balance">0</b> &nbsp;|&nbsp;
+        Капусточка: <b style="color:#70e000;" id="shop-cabbage-balance">3</b> 🥬
+      </div>
+      <div class="section-title">Прокачка кликера и Пэтрика</div>
+      <div class="shop-grid" id="clicker-upgrades-grid"></div>
+      <div class="section-title">Брейнроты</div>
+      <div class="shop-grid" id="brainrots-grid"></div>
+      <div class="section-title">Питомцы</div>
+      <div class="shop-grid" id="pets-grid"></div>
+    </div>
+  </div>
+
+  <!-- Модальное окно 2: Лавка Газява и Орэшки Биг Боб -->
+  <div class="modal-backdrop" id="bob-modal">
+    <div class="modal" style="border-color: rgba(255, 190, 11, 0.45);">
+      <div class="modal-head">
+        <h2>ЛАВКА «ГАЗЯВА &amp; ОРЭШКИ БИГ БОБ»</h2>
+        <button class="close-btn" id="close-bob-btn">✕</button>
+      </div>
+      <div style="font-size:14px; margin-bottom:12px;">
+        Брейнроты: <b style="color:#c77dff;" id="bob-shop-brain">0</b> 🧠 &nbsp;|&nbsp;
+        Респект: <b style="color:#ffd166;" id="bob-shop-rep">0</b>
+      </div>
+      <div class="shop-grid" id="bob-shop-grid"></div>
+    </div>
+  </div>
+
+  <!-- Модальное окно 3: Реальный WebSocket Мультиплеер (ПК + Телефон) -->
+  <div class="modal-backdrop" id="mp-modal">
+    <div class="modal" style="border-color: rgba(56, 189, 248, 0.5);">
+      <div class="modal-head">
+        <h2>РЕАЛЬНЫЙ МУЛЬТИПЛЕЕР (ПК + ТЕЛЕФОН)</h2>
+        <button class="close-btn" id="close-mp-btn">✕</button>
+      </div>
+      <p style="font-size:12px; color:#cbd5e1; margin-bottom:12px; line-height:1.45;">
+        Подключается к WebSocket-серверу (<code>ws://...</code> или <code>wss://...</code>). Укажите один и тот же адрес на ПК и на телефоне кента, чтобы видеть байки друг друга вживую.
+      </p>
+      <div class="mp-row">
+        <input type="text" class="mp-input" id="mp-ws-url" placeholder="wss://... или ws://192.168.1.50:8080" />
+        <button class="buy-btn" id="mp-connect-btn">Подключиться</button>
+      </div>
+      <div class="mp-row">
+        <input type="text" class="mp-input" id="mp-nick-input" maxlength="18" value="0ks1de" placeholder="Твой ник" />
+        <input type="color" id="mp-color-input" value="#ff5500" style="width:44px; height:36px; border:none; background:none; cursor:pointer;" />
+        <button class="buy-btn" id="mp-apply-btn">Сохранить профиль</button>
+      </div>
+      <div class="section-title">Живые игроки в комнате</div>
+      <div class="peer-list" id="mp-peer-list"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+
+    const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+    if (isTouchDevice) document.body.classList.add('is-touch');
+
+    // === СЦЕНА И ГРАФИКА ===
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x8ecae6);
+    scene.fog = new THREE.FogExp2(0xdce8dc, 0.0052);
+
+    const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 450);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.14;
+    document.body.appendChild(renderer.domElement);
+
+    const hemiLight = new THREE.HemisphereLight(0xfff1d6, 0x4b6e35, 0.8);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xffd28e, 1.9);
+    sunLight.position.set(70, 85, 50);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 10;
+    sunLight.shadow.camera.far = 260;
+    const d = 110;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    const sunDisc = new THREE.Mesh(
+      new THREE.SphereGeometry(8, 24, 24),
+      new THREE.MeshBasicMaterial({ color: 0xffe8a3 })
+    );
+    sunDisc.position.set(160, 120, -140);
+    scene.add(sunDisc);
+
+    // === ЗЕМЛЯ, ДОРОГИ, ПРУД И ЛАВКА БИГ БОБ ===
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(420, 420),
+      new THREE.MeshStandardMaterial({ color: 0x5c8c38, roughness: 0.95 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const road = new THREE.Mesh(
+      new THREE.PlaneGeometry(14, 340),
+      new THREE.MeshStandardMaterial({ color: 0x8d6e4e, roughness: 0.98 })
+    );
+    road.rotation.x = -Math.PI / 2;
+    road.position.y = 0.03;
+    road.receiveShadow = true;
+    scene.add(road);
+
+    const sideRoad = new THREE.Mesh(
+      new THREE.PlaneGeometry(110, 10),
+      new THREE.MeshStandardMaterial({ color: 0x8d6e4e, roughness: 0.98 })
+    );
+    sideRoad.rotation.x = -Math.PI / 2;
+    sideRoad.position.set(35, 0.032, -35);
+    sideRoad.receiveShadow = true;
+    scene.add(sideRoad);
+
+    const pondPos = new THREE.Vector3(58, 0.05, -52);
+    const pond = new THREE.Mesh(
+      new THREE.CircleGeometry(28, 40),
+      new THREE.MeshStandardMaterial({
+        color: 0x249ea0, roughness: 0.12, metalness: 0.25, transparent: true, opacity: 0.88
+      })
+    );
+    pond.rotation.x = -Math.PI / 2;
+    pond.position.copy(pondPos);
+    pond.receiveShadow = true;
+    scene.add(pond);
+
+    const shore = new THREE.Mesh(
+      new THREE.CircleGeometry(32, 40),
+      new THREE.MeshStandardMaterial({ color: 0xc8a97e, roughness: 0.98 })
+    );
+    shore.rotation.x = -Math.PI / 2;
+    shore.position.set(pondPos.x, 0.02, pondPos.z);
+    shore.receiveShadow = true;
+    scene.add(shore);
+
+    const pierPos = new THREE.Vector3(36, 0.35, -45);
+    const pier = new THREE.Mesh(
+      new THREE.BoxGeometry(11, 0.45, 4.2),
+      new THREE.MeshStandardMaterial({ color: 0x7a5130, roughness: 0.9 })
+    );
+    pier.position.copy(pierPos);
+    pier.castShadow = true;
+    pier.receiveShadow = true;
+    scene.add(pier);
+
+    const kioskPos = new THREE.Vector3(-11, 0, -6);
+    const kiosk = new THREE.Group();
+    const kioskBase = new THREE.Mesh(
+      new THREE.BoxGeometry(5.2, 3.2, 4.2),
+      new THREE.MeshStandardMaterial({ color: 0xffbe0b, roughness: 0.6 })
+    );
+    kioskBase.position.y = 1.6;
+    kioskBase.castShadow = true;
+    kiosk.add(kioskBase);
+
+    const kioskSign = new THREE.Mesh(
+      new THREE.BoxGeometry(5.6, 1.0, 0.3),
+      new THREE.MeshStandardMaterial({ color: 0xd90429, emissive: 0x590000, roughness: 0.4 })
+    );
+    kioskSign.position.set(0, 3.65, 2.05);
+    kiosk.add(kioskSign);
+
+    const kioskRoof = new THREE.Mesh(
+      new THREE.ConeGeometry(4.2, 1.8, 4),
+      new THREE.MeshStandardMaterial({ color: 0x3a0ca3, roughness: 0.7 })
+    );
+    kioskRoof.position.y = 4.7;
+    kioskRoof.rotation.y = Math.PI / 4;
+    kioskRoof.castShadow = true;
+    kiosk.add(kioskRoof);
+
+    kiosk.position.copy(kioskPos);
+    kiosk.rotation.y = Math.PI / 3;
+    scene.add(kiosk);
+
+    // === СЕЛЬСКИЕ ДОМА И ДЕРЕВЬЯ ===
+    function createHouse(x, z, rotY = 0, wallColor = 0xd9c2a3, roofColor = 0x8a3324) {
+      const group = new THREE.Group();
+      const base = new THREE.Mesh(
+        new THREE.BoxGeometry(10, 5.5, 8.5),
+        new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.85 })
+      );
+      base.position.y = 2.75;
+      base.castShadow = true;
+      base.receiveShadow = true;
+      group.add(base);
+
+      const roof = new THREE.Mesh(
+        new THREE.ConeGeometry(8.2, 4.2, 4),
+        new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.75 })
+      );
+      roof.position.y = 7.5;
+      roof.rotation.y = Math.PI / 4;
+      roof.castShadow = true;
+      group.add(roof);
+
+      const windowMat = new THREE.MeshStandardMaterial({
+        color: 0xffe599, emissive: 0xffaa00, emissiveIntensity: 0.35, roughness: 0.2
+      });
+      const win1 = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.5, 0.2), windowMat);
+      win1.position.set(-2.3, 3.0, 4.26);
+      const win2 = win1.clone();
+      win2.position.x = 2.3;
+      group.add(win1, win2);
+
+      const door = new THREE.Mesh(
+        new THREE.BoxGeometry(1.6, 2.8, 0.2),
+        new THREE.MeshStandardMaterial({ color: 0x4a2f1d, roughness: 0.9 })
+      );
+      door.position.set(0, 1.4, 4.26);
+      group.add(door);
+
+      group.position.set(x, 0, z);
+      group.rotation.y = rotY;
+      scene.add(group);
+    }
+
+    createHouse(-22, -25, Math.PI / 2, 0xe0cba8, 0x7f2a21);
+    createHouse(-22, 18, Math.PI / 2, 0xc7d6c1, 0x3b593a);
+    createHouse(-22, -55, Math.PI / 2, 0xd8c3b4, 0x5c3a21);
+    createHouse(22, 15, -Math.PI / 2, 0xdfd3c3, 0x8f3a26);
+    createHouse(22, 52, -Math.PI / 2, 0xc9d2de, 0x2f4858);
+
+    function createTree(x, z, type = 'pine') {
+      const g = new THREE.Group();
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.28, 0.42, 4.5, 8),
+        new THREE.MeshStandardMaterial({ color: type === 'birch' ? 0xf1f5f9 : 0x5c3d2e, roughness: 0.9 })
+      );
+      trunk.position.y = 2.25;
+      trunk.castShadow = true;
+      g.add(trunk);
+
+      const crownMat = new THREE.MeshStandardMaterial({
+        color: type === 'birch' ? 0x6ea832 : 0x2d6a3e, roughness: 0.85
+      });
+      const crown = new THREE.Mesh(
+        type === 'birch' ? new THREE.DodecahedronGeometry(2.8, 0) : new THREE.ConeGeometry(3.1, 7.5, 7),
+        crownMat
+      );
+      crown.position.y = type === 'birch' ? 5.6 : 6.5;
+      crown.castShadow = true;
+      g.add(crown);
+
+      g.position.set(x, 0, z);
+      scene.add(g);
+    }
+
+    for (let i = 0; i < 65; i++) {
+      const x = (Math.random() - 0.5) * 230;
+      const z = (Math.random() - 0.5) * 230;
+      if (Math.abs(x) < 16) continue;
+      if (Math.hypot(x - pondPos.x, z - pondPos.z) < 36) continue;
+      if (Math.hypot(x - kioskPos.x, z - kioskPos.z) < 12) continue;
+      if (Math.abs(x) < 34 && z > -65 && z < 65) continue;
+      createTree(x, z, Math.random() > 0.45 ? 'birch' : 'pine');
+    }
+
+    // === ТРАМПЛИНЫ ДЛЯ СТАНТА ===
+    const ramps = [];
+    function createRamp(x, z, rotY = 0) {
+      const rampGeo = new THREE.BoxGeometry(6.5, 1.8, 10);
+      const rampMat = new THREE.MeshStandardMaterial({ color: 0x9c6644, roughness: 0.85 });
+      const mesh = new THREE.Mesh(rampGeo, rampMat);
+      mesh.position.set(x, 0.25, z);
+      mesh.rotation.set(-0.24, rotY, 0);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      scene.add(mesh);
+      ramps.push({ x, z, r: 5.5 });
+    }
+    createRamp(0, -18, 0);
+    createRamp(0, 38, 0);
+    createRamp(26, -35, Math.PI / 2);
+
+    // === МОДЕЛЬ ПИТБАЙКА ===
+    function buildBikeMesh(frameColorHex = 0xff5500, riderColorHex = 0x1d3557, helmetColorHex = 0xe63946) {
+      const root = new THREE.Group();
+      const body = new THREE.Group();
+      root.add(body);
+
+      const frameMat = new THREE.MeshStandardMaterial({ color: frameColorHex, roughness: 0.35, metalness: 0.4 });
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.65, 1.9), frameMat);
+      frame.position.y = 0.85;
+      frame.castShadow = true;
+      body.add(frame);
+
+      const seat = new THREE.Mesh(
+        new THREE.BoxGeometry(0.48, 0.22, 1.05),
+        new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.9 })
+      );
+      seat.position.set(0, 1.22, -0.25);
+      body.add(seat);
+
+      const wheelGeo = new THREE.TorusGeometry(0.45, 0.14, 12, 24);
+      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x1f2421, roughness: 0.95 });
+      const frontWheel = new THREE.Mesh(wheelGeo, wheelMat);
+      frontWheel.rotation.y = Math.PI / 2;
+      frontWheel.position.set(0, 0.48, 1.0);
+      frontWheel.castShadow = true;
+      body.add(frontWheel);
+
+      const rearWheel = frontWheel.clone();
+      rearWheel.position.z = -1.0;
+      body.add(rearWheel);
+
+      const handlebar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.05, 0.05, 1.15, 8),
+        new THREE.MeshStandardMaterial({ color: 0xd9d9d9, metalness: 0.8, roughness: 0.2 })
+      );
+      handlebar.rotation.z = Math.PI / 2;
+      handlebar.position.set(0, 1.55, 0.7);
+      body.add(handlebar);
+
+      const headlight = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, 0.24, 0.2),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff5cc, emissiveIntensity: 1.5 })
+      );
+      headlight.position.set(0, 1.38, 0.98);
+      body.add(headlight);
+
+      const torso = new THREE.Mesh(
+        new THREE.BoxGeometry(0.62, 0.82, 0.36),
+        new THREE.MeshStandardMaterial({ color: riderColorHex, roughness: 0.8 })
+      );
+      torso.position.set(0, 1.72, -0.15);
+      torso.castShadow = true;
+      body.add(torso);
+
+      const helmet = new THREE.Mesh(
+        new THREE.SphereGeometry(0.28, 16, 16),
+        new THREE.MeshStandardMaterial({ color: helmetColorHex, roughness: 0.25, metalness: 0.3 })
+      );
+      helmet.position.set(0, 2.38, -0.1);
+      helmet.castShadow = true;
+      body.add(helmet);
+
+      return { root, body, frontWheel, rearWheel, frameMat };
+    }
+
+    const playerBike = buildBikeMesh(0xff5500, 0x1d3557, 0xe63946);
+    const bike = playerBike.root;
+    const bikeBody = playerBike.body;
+    const frontWheel = playerBike.frontWheel;
+    const rearWheel = playerBike.rearWheel;
+
+    const rod = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.025, 0.05, 5.2, 6),
+      new THREE.MeshStandardMaterial({ color: 0x222222 })
+    );
+    rod.position.set(0.6, 1.9, 1.8);
+    rod.rotation.x = Math.PI / 2.6;
+    rod.visible = false;
+    bike.add(rod);
+
+    const bobber = new THREE.Mesh(
+      new THREE.SphereGeometry(0.22, 12, 12),
+      new THREE.MeshStandardMaterial({ color: 0xff2222, emissive: 0xff0000, emissiveIntensity: 0.4 })
+    );
+    bobber.visible = false;
+    scene.add(bobber);
+
+    scene.add(bike);
+
+    // === ПЭТРИК «КАПУСТОЧКА» ===
+    const petrik = new THREE.Group();
+    const petrikFurMat = new THREE.MeshStandardMaterial({ color: 0x9e8268, roughness: 0.85 });
+    const petrikBellyMat = new THREE.MeshStandardMaterial({ color: 0xf8f9fa, roughness: 0.9 });
+    const earTipMat = new THREE.MeshStandardMaterial({ color: 0x2b2d42, roughness: 0.8 });
+
+    const petrikBody = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.85, 0.52), petrikFurMat);
+    petrikBody.position.y = 0.55;
+    petrikBody.castShadow = true;
+    petrik.add(petrikBody);
+
+    const petrikBelly = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.65, 0.16), petrikBellyMat);
+    petrikBelly.position.set(0, 0.52, 0.24);
+    petrik.add(petrikBelly);
+
+    const petrikHead = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.52, 0.48), petrikFurMat);
+    petrikHead.position.set(0, 1.18, 0.08);
+    petrikHead.castShadow = true;
+    petrik.add(petrikHead);
+
+    const earGeo = new THREE.BoxGeometry(0.14, 0.92, 0.08);
+    const earLeft = new THREE.Mesh(earGeo, petrikFurMat);
+    earLeft.position.set(-0.14, 1.82, 0.02);
+    earLeft.rotation.z = 0.12;
+    earLeft.castShadow = true;
+    petrik.add(earLeft);
+
+    const tipLeft = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.22, 0.085), earTipMat);
+    tipLeft.position.set(-0.16, 2.22, 0.02);
+    tipLeft.rotation.z = 0.12;
+    petrik.add(tipLeft);
+
+    const earRight = new THREE.Mesh(earGeo, petrikFurMat);
+    earRight.position.set(0.14, 1.82, 0.02);
+    earRight.rotation.z = -0.18;
+    earRight.castShadow = true;
+    petrik.add(earRight);
+
+    const tipRight = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.22, 0.085), earTipMat);
+    tipRight.position.set(0.17, 2.22, 0.02);
+    tipRight.rotation.z = -0.18;
+    petrik.add(tipRight);
+
+    const cabbageMesh = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(0.32, 0),
+      new THREE.MeshStandardMaterial({ color: 0x55a630, emissive: 0x1b4332, emissiveIntensity: 0.25, roughness: 0.6 })
+    );
+    cabbageMesh.position.set(0.48, 0.34, 0.38);
+    cabbageMesh.castShadow = true;
+    petrik.add(cabbageMesh);
+
+    scene.add(petrik);
+
+    // === БРЕЙНРОТЫ И ПИТОМЦЫ ===
+    const spawnedBrainrots = [];
+    const spawnedPets = [];
+
+    function spawnBrainrotMesh(colorHex, shapeType, idx) {
+      const g = new THREE.Group();
+      const geo = shapeType === 'cone'
+        ? new THREE.ConeGeometry(0.65, 1.6, 12)
+        : shapeType === 'box'
+          ? new THREE.BoxGeometry(1.1, 1.1, 1.1)
+          : new THREE.DodecahedronGeometry(0.75, 0);
+      const mesh = new THREE.Mesh(
+        geo,
+        new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.22, roughness: 0.4 })
+      );
+      mesh.position.y = 1.4;
+      mesh.castShadow = true;
+      g.add(mesh);
+
+      const angle = (idx * 1.3) % (Math.PI * 2);
+      const radius = 6 + (idx % 5) * 3.5;
+      g.userData = { angle, radius, speed: 0.9 + (idx % 3) * 0.35, phase: idx };
+      scene.add(g);
+      spawnedBrainrots.push(g);
+    }
+
+    function spawnPetMesh(colorHex, idx) {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(0.75, 0.55, 1.1),
+        new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.7 })
+      );
+      body.position.y = 0.45;
+      body.castShadow = true;
+      g.add(body);
+
+      const head = new THREE.Mesh(
+        new THREE.BoxGeometry(0.55, 0.5, 0.55),
+        new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.65 })
+      );
+      head.position.set(0, 0.85, 0.45);
+      head.castShadow = true;
+      g.add(head);
+
+      const side = idx % 2 === 0 ? -1 : 1;
+      const offsetDist = 2.8 + Math.floor(idx / 2) * 1.5;
+      g.userData = { side, offsetDist, phase: idx * 1.7 };
+      scene.add(g);
+      spawnedPets.push(g);
+    }
+
+    // === РЕАЛЬНЫЙ WEBSOCKET МУЛЬТИПЛЕЕР ===
+    let socket = null;
+    let isConnectedWs = false;
+    let myNick = '0ks1de';
+    let myBikeColor = '#ff5500';
+    const remotePlayers = new Map(); // id -> { id, nick, color, x, y, z, heading, wheelie, meshObj }
+
+    function setWsStatus(text, color = '#ffbe0b') {
+      const el = document.getElementById('ws-status-text');
+      el.textContent = text;
+      el.style.color = color;
+    }
+
+    function connectWebSocket(urlStr) {
+      const targetUrl = (urlStr || '').trim();
+      if (!targetUrl) {
+        setWsStatus('Укажи ws:// или wss:// адрес сервера', '#ff6b6b');
+        return;
+      }
+      if (socket) {
+        try { socket.close(); } catch (_) {}
+        socket = null;
+      }
+      setWsStatus('Подключение...', '#ffd166');
+      try {
+        socket = new WebSocket(targetUrl);
+      } catch (e) {
+        setWsStatus('Неверный адрес сервера', '#ff6b6b');
+        return;
+      }
+
+      socket.onopen = () => {
+        isConnectedWs = true;
+        setWsStatus('Онлайн (' + targetUrl + ')', '#70e000');
+        showMessage('ПОДКЛЮЧЕНО К СЕРВЕРУ!', 1.6);
+        updateHud();
+        renderPeerList();
+      };
+
+      socket.onmessage = (ev) => {
+        let msg;
+        try { msg = JSON.parse(ev.data); } catch (_) { return; }
+
+        if (msg.type === 'welcome' && Array.isArray(msg.players)) {
+          msg.players.forEach(p => upsertRemotePlayer(p));
+          updateHud();
+          renderPeerList();
+        } else if (msg.type === 'join' && msg.player) {
+          upsertRemotePlayer(msg.player);
+          showMessage(`ЗАШЁЛ ИГРОК: ${msg.player.nick}`, 1.7);
+          updateHud();
+          renderPeerList();
+        } else if (msg.type === 'state' && msg.player) {
+          upsertRemotePlayer(msg.player);
+        } else if (msg.type === 'leave' && msg.id) {
+          const existing = remotePlayers.get(msg.id);
+          if (existing) scene.remove(existing.meshObj.root);
+          remotePlayers.delete(msg.id);
+          updateHud();
+          renderPeerList();
+        }
+      };
+
+      socket.onclose = () => {
+        isConnectedWs = false;
+        setWsStatus('Отключено от сервера', '#ff6b6b');
+        remotePlayers.forEach(p => scene.remove(p.meshObj.root));
+        remotePlayers.clear();
+        updateHud();
+        renderPeerList();
+      };
+
+      socket.onerror = () => {
+        isConnectedWs = false;
+        setWsStatus('Ошибка соединения с сервером', '#ff6b6b');
+      };
+    }
+
+    function upsertRemotePlayer(p) {
+      if (!p || !p.id) return;
+      let entry = remotePlayers.get(p.id);
+      if (!entry) {
+        const m = buildBikeMesh(p.color || '#38bdf8', 0x22223b, 0xffd166);
+        scene.add(m.root);
+        entry = { ...p, meshObj: m };
+        remotePlayers.set(p.id, entry);
+      } else {
+        entry.nick = p.nick || entry.nick;
+        entry.color = p.color || entry.color;
+        entry.x = Number(p.x) || 0;
+        entry.y = Number(p.y) || 0;
+        entry.z = Number(p.z) || 0;
+        entry.heading = Number(p.heading) || 0;
+        entry.wheelie = Boolean(p.wheelie);
+        entry.meshObj.frameMat.color.set(entry.color);
+      }
+    }
+
+    // === ИГРОВОЕ СОСТОЯНИЕ И ЭКОНОМИКА ===
+    let brainPoints = 0;
+    let score = 0;
+    let fishCount = 0;
+    let gazCount = 3;
+    let bobCount = 1;
+    let cabbageCount = 3;
+    let petrikGardenLevel = 1;
+    let petrikGardenCost = 40;
+
+    let clickPower = 1;
+    let clickUpgradeCost = 15;
+    let autoClickPerSec = 0;
+    let autoUpgradeCost = 35;
+
+    let gazTimer = 0;
+    let bobTimer = 0;
+    let cabbageTimer = 0;
+    let camMode = 0;
+    let freeCamActive = false;
+    let msgTimer = 0;
+
+    let freeCamPos = new THREE.Vector3(0, 12, 24);
+    let freeCamYaw = 0;
+    let freeCamPitch = -0.25;
+    let isDraggingFreeCam = false;
+    let lastPointer = { x: 0, y: 0 };
+
+    const brainrotCatalog = [
+      { id: 'croc', name: 'Бомбардиро Крокодило', desc: 'Летает над селом и фармит брейнроты.', pps: 2, baseCost: 25, color: 0x38b000, shape: 'box', count: 0 },
+      { id: 'tralala', name: 'Тралалело Тралала', desc: 'Издаёт ритмичный брейнрот-вайб.', pps: 7, baseCost: 90, color: 0x00b4d8, shape: 'sphere', count: 0 },
+      { id: 'patapim', name: 'Брр Брр Патапим', desc: 'Мощный генератор мем-энергии.', pps: 22, baseCost: 260, color: 0xff006e, shape: 'cone', count: 0 },
+      { id: 'spioni', name: 'Шпиониро Голубино', desc: 'Следит за стантами и качает очки.', pps: 65, baseCost: 750, color: 0xffbe0b, shape: 'sphere', count: 0 }
+    ];
+
+    const petCatalog = [
+      { id: 'baks', name: 'Кот Бакс', desc: 'Шерстяной стант-кореш: +3 🧠/сек и +15% к респекту.', pps: 3, repBonus: 0.15, cost: 60, color: 0x8d99ae, owned: false },
+      { id: 'bonya', name: 'Пёс Боня', desc: 'Верный пёс у пирса: +8 🧠/сек и +25% к респекту.', pps: 8, repBonus: 0.25, cost: 180, color: 0xd4a373, owned: false },
+      { id: 'capy', name: 'Капибара Чиллаут', desc: 'Абсолютный дзен: +20 🧠/сек и +35% к респекту.', pps: 20, repBonus: 0.35, cost: 450, color: 0x9c6644, owned: false },
+      { id: 'drone', name: 'Скибиди-Дрон', desc: 'Турбо-питомец: +50 🧠/сек и +50% к респекту.', pps: 50, repBonus: 0.5, cost: 1100, color: 0x7209b7, owned: false }
+    ];
+
+    const bobShopItems = [
+      { id: 'buy_gaz_1', title: 'Газява (1 шт.)', desc: 'Добавляет +1 банку Газявы для турбо-разгона.', costType: 'brain', cost: 20, action: () => { gazCount++; } },
+      { id: 'buy_gaz_3', title: 'Пак Газявы (3 шт.)', desc: 'Добавляет +3 банки Газявы сразу.', costType: 'brain', cost: 50, action: () => { gazCount += 3; } },
+      { id: 'buy_bob_1', title: 'Орэшки Биг Боб (1 пачка)', desc: 'Даёт +1 пачку Биг Боб.', costType: 'brain', cost: 30, action: () => { bobCount++; } },
+      { id: 'buy_cabbage_3', title: 'Свежая капусточка для Пэтрика (3 шт.)', desc: 'Пополняет запас хрустящей капусточки.', costType: 'brain', cost: 25, action: () => { cabbageCount += 3; } }
+    ];
+
+    function getTotalPps() {
+      let total = autoClickPerSec + (petrikGardenLevel - 1) * 4;
+      for (const b of brainrotCatalog) total += b.count * b.pps;
+      for (const p of petCatalog) if (p.owned) total += p.pps;
+      return total;
+    }
+
+    function getRepMultiplier() {
+      let mult = 1 + (petrikGardenLevel - 1) * 0.1;
+      for (const p of petCatalog) if (p.owned) mult += p.repBonus;
+      if (bobTimer > 0) mult += 0.5;
+      if (cabbageTimer > 0) mult += 0.45;
+      return mult;
+    }
+
+    // === DOM ===
+    const brainEl = document.getElementById('brain-val');
+    const scoreEl = document.getElementById('score-val');
+    const fishEl = document.getElementById('fish-val');
+    const gazEl = document.getElementById('gaz-val');
+    const bobEl = document.getElementById('bob-val');
+    const cabbageEl = document.getElementById('cabbage-val');
+    const mpEl = document.getElementById('mp-val');
+    const mpCountBtnEl = document.getElementById('mp-count-btn');
+    const cabbageBtnCountEl = document.getElementById('cabbage-btn-count');
+    const bobCountBtnEl = document.getElementById('bob-count-btn');
+    const cpcEl = document.getElementById('cpc-val');
+    const ppsEl = document.getElementById('pps-val');
+    const speedEl = document.getElementById('speed-val');
+    const boostBar = document.getElementById('boost-bar');
+    const centerMsg = document.getElementById('center-msg');
+    const freecamBadge = document.getElementById('freecam-badge');
+    const freecamBtn = document.getElementById('freecam-btn');
+    const gazVignette = document.getElementById('gaz-vignette');
+    const bobVignette = document.getElementById('bob-vignette');
+    const cabbageVignette = document.getElementById('cabbage-vignette');
+    const promptEl = document.getElementById('prompt');
+    const mmPlayer = document.getElementById('mm-player');
+    const mmPeers = document.getElementById('mm-peers');
+
+    const shopModal = document.getElementById('shop-modal');
+    const bobModal = document.getElementById('bob-modal');
+    const mpModal = document.getElementById('mp-modal');
+
+    function showMessage(text, duration = 1.6) {
+      centerMsg.textContent = text;
+      centerMsg.classList.add('show');
+      msgTimer = duration;
+    }
+
+    function updateHud() {
+      brainEl.textContent = Math.floor(brainPoints);
+      scoreEl.textContent = Math.floor(score);
+      fishEl.textContent = fishCount;
+      gazEl.textContent = gazCount;
+      bobEl.textContent = bobCount;
+      cabbageEl.textContent = cabbageCount;
+      cabbageBtnCountEl.textContent = cabbageCount;
+      bobCountBtnEl.textContent = bobCount;
+
+      const totalPlayers = 1 + remotePlayers.size;
+      mpEl.textContent = totalPlayers;
+      mpCountBtnEl.textContent = totalPlayers;
+
+      const effClick = clickPower * (bobTimer > 0 ? 2 : 1);
+      cpcEl.textContent = `+${effClick}`;
+      ppsEl.textContent = getTotalPps();
+
+      document.getElementById('shop-brain-balance').textContent = Math.floor(brainPoints);
+      document.getElementById('shop-rep-balance').textContent = Math.floor(score);
+      document.getElementById('shop-cabbage-balance').textContent = cabbageCount;
+      document.getElementById('bob-shop-brain').textContent = Math.floor(brainPoints);
+      document.getElementById('bob-shop-rep').textContent = Math.floor(score);
+    }
+
+    function toggleFreeCam() {
+      freeCamActive = !freeCamActive;
+      freecamBadge.classList.toggle('show', freeCamActive);
+      freecamBtn.classList.toggle('active-mode', freeCamActive);
+      if (freeCamActive) {
+        freeCamPos.copy(camera.position);
+        const dir = new THREE.Vector3();
+        camera.getWorldDirection(dir);
+        freeCamYaw = Math.atan2(dir.x, dir.z);
+        freeCamPitch = Math.asin(Math.max(-0.95, Math.min(0.95, dir.y)));
+        showMessage('СВОБОДНАЯ КАМЕРА ВКЛЮЧЕНА', 1.5);
+      } else {
+        showMessage('КАМЕРА ПРИКРЕПЛЕНА К БАЙКУ', 1.3);
+      }
+    }
+
+    function doClick() {
+      const gain = clickPower * (bobTimer > 0 ? 2 : 1);
+      brainPoints += gain;
+      score += Math.max(1, Math.round(gain * 0.25 * getRepMultiplier()));
+      updateHud();
+    }
+
+    function useGazyava() {
+      if (gazCount <= 0 || gazTimer > 0) return;
+      gazCount--;
+      gazTimer = 5.5;
+      gazVignette.style.opacity = '1';
+      updateHud();
+      showMessage('ГАЗЯВА ПОШЛА! ТУРБО x1.7', 2.0);
+    }
+
+    function eatBigBob() {
+      if (bobCount <= 0) {
+        showMessage('НЕТ ОРЭШКОВ БИГ БОБ! ЗАЙДИ В ЛАВКУ [M]', 1.7);
+        return;
+      }
+      bobCount--;
+      bobTimer = 8.0;
+      const bonusBrain = 35 + getTotalPps() * 3;
+      const bonusRep = Math.round(75 * getRepMultiplier());
+      brainPoints += bonusBrain;
+      score += bonusRep;
+      bobVignette.style.opacity = '1';
+      updateHud();
+      showMessage(`ХРУМ! ОРЭШКИ БИГ БОБ: +${bonusBrain} 🧠, +${bonusRep} РЕСПЕКТ, КЛИК x2!`, 2.4);
+    }
+
+    function feedPetrikCabbage() {
+      if (cabbageCount <= 0) {
+        showMessage('КАПУСТОЧКА ЗАКОНЧИЛАСЬ! ДОКУПИ В ЛАВКЕ [M]', 1.7);
+        return;
+      }
+      cabbageCount--;
+      cabbageTimer = 7.5;
+      const bonusBrain = 30 * petrikGardenLevel + getTotalPps() * 2;
+      const bonusRep = Math.round(95 * petrikGardenLevel * getRepMultiplier());
+      brainPoints += bonusBrain;
+      score += bonusRep;
+      cabbageVignette.style.opacity = '1';
+      cabbageMesh.scale.setScalar(1.55);
+      updateHud();
+      showMessage(`ПЭТРИК ХРУСТИТ КАПУСТОЧКОЙ! +${bonusBrain} 🧠 и +${bonusRep} РЕСПЕКТ`, 2.3);
+    }
+
+    function renderPeerList() {
+      const listEl = document.getElementById('mp-peer-list');
+      listEl.innerHTML = '';
+
+      const meRow = document.createElement('div');
+      meRow.className = 'peer-item';
+      meRow.innerHTML = `<span><b>${myNick}</b> (Ты)</span><span style="color:#ffd166;">В игре</span>`;
+      listEl.appendChild(meRow);
+
+      remotePlayers.forEach(p => {
+        const row = document.createElement('div');
+        row.className = 'peer-item';
+        row.innerHTML = `<span><b>${p.nick}</b> (Живой игрок)</span><span style="color:#38bdf8;">Онлайн</span>`;
+        listEl.appendChild(row);
+      });
+    }
+
+    function renderShops() {
+      const clickGrid = document.getElementById('clicker-upgrades-grid');
+      clickGrid.innerHTML = `
+        <div class="item-card">
+          <div>
+            <h3>Сила клика (Ур. ${clickPower})</h3>
+            <p>Увеличивает добычу брейнротов за один клик.</p>
+            <div class="item-meta">+1 за клик</div>
+          </div>
+          <button class="buy-btn" id="buy-cpc-btn" ${brainPoints < clickUpgradeCost ? 'disabled' : ''}>
+            Купить за ${clickUpgradeCost} 🧠
+          </button>
+        </div>
+        <div class="item-card">
+          <div>
+            <h3>Авто-кликер (${autoClickPerSec}/сек)</h3>
+            <p>Фармит брейнроты сам, пока ты делаешь станты на байке.</p>
+            <div class="item-meta">+2 🧠/сек</div>
+          </div>
+          <button class="buy-btn" id="buy-pps-btn" ${brainPoints < autoUpgradeCost ? 'disabled' : ''}>
+            Купить за ${autoUpgradeCost} 🧠
+          </button>
+        </div>
+        <div class="item-card">
+          <div>
+            <h3>Грядка Пэтрика (Ур. ${petrikGardenLevel})</h3>
+            <p>Больше хрустящей капусточки, +4 🧠/сек и +10% к респекту.</p>
+            <div class="item-meta">+2 🥬 сразу • +4 🧠/сек</div>
+          </div>
+          <button class="buy-btn" id="buy-garden-btn" ${brainPoints < petrikGardenCost ? 'disabled' : ''}>
+            Купить за ${petrikGardenCost} 🧠
+          </button>
+        </div>
+      `;
+
+      document.getElementById('buy-cpc-btn').onclick = () => {
+        if (brainPoints < clickUpgradeCost) return;
+        brainPoints -= clickUpgradeCost;
+        clickPower += 1;
+        clickUpgradeCost = Math.round(clickUpgradeCost * 1.65);
+        updateHud();
+        renderShops();
+      };
+
+      document.getElementById('buy-pps-btn').onclick = () => {
+        if (brainPoints < autoUpgradeCost) return;
+        brainPoints -= autoUpgradeCost;
+        autoClickPerSec += 2;
+        autoUpgradeCost = Math.round(autoUpgradeCost * 1.7);
+        updateHud();
+        renderShops();
+      };
+
+      document.getElementById('buy-garden-btn').onclick = () => {
+        if (brainPoints < petrikGardenCost) return;
+        brainPoints -= petrikGardenCost;
+        petrikGardenLevel += 1;
+        cabbageCount += 2;
+        petrikGardenCost = Math.round(petrikGardenCost * 1.65);
+        updateHud();
+        renderShops();
+        showMessage('ГРЯДКА ПЭТРИКА ПРОКАЧАНА! +2 КАПУСТОЧКИ', 1.7);
+      };
+
+      const brGrid = document.getElementById('brainrots-grid');
+      brGrid.innerHTML = '';
+      brainrotCatalog.forEach((b, idx) => {
+        const cost = Math.round(b.baseCost * Math.pow(1.45, b.count));
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        card.innerHTML = `
+          <div>
+            <h3>${b.name} (x${b.count})</h3>
+            <p>${b.desc}</p>
+            <div class="item-meta">+${b.pps} 🧠/сек за штуку</div>
+          </div>
+          <button class="buy-btn" ${brainPoints < cost ? 'disabled' : ''}>Купить за ${cost} 🧠</button>
+        `;
+        card.querySelector('button').onclick = () => {
+          if (brainPoints < cost) return;
+          brainPoints -= cost;
+          b.count++;
+          spawnBrainrotMesh(b.color, b.shape, spawnedBrainrots.length + idx);
+          updateHud();
+          renderShops();
+          showMessage(`ПРИЗВАН БРЕЙНРОТ: ${b.name}!`, 1.5);
+        };
+        brGrid.appendChild(card);
+      });
+
+      const petGrid = document.getElementById('pets-grid');
+      petGrid.innerHTML = '';
+      petCatalog.forEach((p, idx) => {
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        card.innerHTML = `
+          <div>
+            <h3>${p.name} ${p.owned ? '✅' : ''}</h3>
+            <p>${p.desc}</p>
+            <div class="item-meta">+${p.pps} 🧠/сек • +${Math.round(p.repBonus * 100)}% респект</div>
+          </div>
+          <button class="buy-btn" ${p.owned || brainPoints < p.cost ? 'disabled' : ''}>
+            ${p.owned ? 'Уже с тобой' : `Купить за ${p.cost} 🧠`}
+          </button>
+        `;
+        card.querySelector('button').onclick = () => {
+          if (p.owned || brainPoints < p.cost) return;
+          brainPoints -= p.cost;
+          p.owned = true;
+          spawnPetMesh(p.color, idx);
+          updateHud();
+          renderShops();
+          showMessage(`ПИТОМЕЦ ПРИСОЕДИНИЛСЯ: ${p.name}!`, 1.7);
+        };
+        petGrid.appendChild(card);
+      });
+
+      const bobGrid = document.getElementById('bob-shop-grid');
+      bobGrid.innerHTML = '';
+      bobShopItems.forEach(item => {
+        const canAfford = item.costType === 'brain' ? brainPoints >= item.cost : score >= item.cost;
+        const unitLabel = item.costType === 'brain' ? '🧠' : 'Респ.';
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        card.innerHTML = `
+          <div>
+            <h3>${item.title}</h3>
+            <p>${item.desc}</p>
+          </div>
+          <button class="buy-btn" ${!canAfford ? 'disabled' : ''}>Купить за ${item.cost} ${unitLabel}</button>
+        `;
+        card.querySelector('button').onclick = () => {
+          if (!canAfford) return;
+          if (item.costType === 'brain') brainPoints -= item.cost;
+          else score -= item.cost;
+          item.action();
+          updateHud();
+          renderShops();
+          showMessage(`КУПЛЕНО: ${item.title}!`, 1.4);
+        };
+        bobGrid.appendChild(card);
+      });
+    }
+
+    function openModal(el) {
+      updateHud();
+      renderShops();
+      renderPeerList();
+      el.classList.add('open');
+    }
+    function closeModals() {
+      shopModal.classList.remove('open');
+      bobModal.classList.remove('open');
+      mpModal.classList.remove('open');
+    }
+
+    document.getElementById('clicker-btn').onclick = doClick;
+    document.getElementById('freecam-btn').onclick = toggleFreeCam;
+    document.getElementById('open-mp-btn').onclick = () => openModal(mpModal);
+    document.getElementById('feed-petrik-btn').onclick = feedPetrikCabbage;
+    document.getElementById('open-shop-btn').onclick = () => openModal(shopModal);
+    document.getElementById('open-bob-btn').onclick = () => openModal(bobModal);
+    document.getElementById('eat-bob-btn').onclick = eatBigBob;
+    document.getElementById('close-shop-btn').onclick = closeModals;
+    document.getElementById('close-bob-btn').onclick = closeModals;
+    document.getElementById('close-mp-btn').onclick = closeModals;
+
+    document.getElementById('mp-connect-btn').onclick = () => {
+      connectWebSocket(document.getElementById('mp-ws-url').value);
+    };
+
+    document.getElementById('mp-apply-btn').onclick = () => {
+      const val = document.getElementById('mp-nick-input').value.trim();
+      myNick = val || '0ks1de';
+      myBikeColor = document.getElementById('mp-color-input').value;
+      playerBike.frameMat.color.set(myBikeColor);
+      renderPeerList();
+      showMessage(`ПРОФИЛЬ: ${myNick}`, 1.4);
+    };
+
+    // Сенсорные кнопки для телефона
+    document.querySelectorAll('.t-btn[data-key]').forEach(btn => {
+      const k = btn.getAttribute('data-key');
+      btn.addEventListener('touchstart', (e) => { e.preventDefault(); keys[k] = true; }, { passive: false });
+      btn.addEventListener('touchend', (e) => { e.preventDefault(); keys[k] = false; }, { passive: false });
+      btn.addEventListener('touchcancel', () => { keys[k] = false; });
+    });
+    document.getElementById('t-wheelie').onclick = () => { keys['Space'] = !keys['Space']; };
+    document.getElementById('t-gaz').onclick = useGazyava;
+    document.getElementById('t-bob').onclick = eatBigBob;
+    document.getElementById('t-petrik').onclick = feedPetrikCabbage;
+
+    // Обзор мышью в свободной камере
+    renderer.domElement.addEventListener('mousedown', (e) => {
+      if (!freeCamActive) return;
+      if (e.button === 2 || e.button === 0) {
+        isDraggingFreeCam = true;
+        lastPointer = { x: e.clientX, y: e.clientY };
+      }
+    });
+    window.addEventListener('mouseup', () => { isDraggingFreeCam = false; });
+    window.addEventListener('mousemove', (e) => {
+      if (!freeCamActive || !isDraggingFreeCam) return;
+      const dx = e.clientX - lastPointer.x;
+      const dy = e.clientY - lastPointer.y;
+      lastPointer = { x: e.clientX, y: e.clientY };
+      freeCamYaw -= dx * 0.005;
+      freeCamPitch = Math.max(-1.45, Math.min(1.45, freeCamPitch - dy * 0.005));
+    });
+    renderer.domElement.addEventListener('contextmenu', (e) => {
+      if (freeCamActive) e.preventDefault();
+    });
+
+    const keys = {};
+    window.addEventListener('keydown', e => {
+      keys[e.code] = true;
+      if (e.code === 'Escape') closeModals();
+      if (shopModal.classList.contains('open') || bobModal.classList.contains('open') || mpModal.classList.contains('open')) return;
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+
+      if (e.code === 'KeyV') toggleFreeCam();
+      if (e.code === 'KeyU') openModal(mpModal);
+      if (e.code === 'KeyE' && !freeCamActive) doClick();
+      if (e.code === 'KeyP') feedPetrikCabbage();
+      if (e.code === 'KeyG') useGazyava();
+      if (e.code === 'KeyH') eatBigBob();
+      if (e.code === 'KeyF') toggleFishing();
+      if (e.code === 'KeyB') openModal(shopModal);
+      if (e.code === 'KeyM') openModal(bobModal);
+      if (e.code === 'KeyC' && !freeCamActive) camMode = (camMode + 1) % 2;
+      if (e.code === 'KeyR') resetBike();
+    });
+    window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+    let pos = new THREE.Vector3(0, 0, 12);
+    let velY = 0;
+    let speed = 0;
+    let heading = Math.PI;
+    let wheelieAngle = 0;
+
+    let isFishing = false;
+    let fishBite = false;
+    let fishWaitTimer = 0;
+
+    function resetBike() {
+      pos.set(0, 0, 12);
+      speed = 0;
+      velY = 0;
+      heading = Math.PI;
+      isFishing = false;
+      rod.visible = false;
+      bobber.visible = false;
+      showMessage('БАЙК НА ДОРОГЕ', 1.2);
+    }
+
+    function toggleFishing() {
+      const distToPier = Math.hypot(pos.x - pierPos.x, pos.z - pierPos.z);
+      if (!isFishing && distToPier < 14) {
+        isFishing = true;
+        speed = 0;
+        rod.visible = true;
+        bobber.visible = true;
+        bobber.position.set(pondPos.x - 10, 0.25, pondPos.z + 4);
+        fishBite = false;
+        fishWaitTimer = 2.0 + Math.random() * 2.5;
+        showMessage('УДОЧКА ЗАКИНУТА... ЖДЁМ КЛЁВ', 1.8);
+      } else if (isFishing) {
+        if (fishBite) {
+          const catches = ['КАРАСЬ', 'КАРП', 'ОКУНЬ', 'ЗОЛОТОЙ СОМ', 'ЩУКА'];
+          const caught = catches[Math.floor(Math.random() * catches.length)];
+          fishCount++;
+          score += Math.round(120 * getRepMultiplier());
+          brainPoints += 25;
+          updateHud();
+          showMessage(`ПОЙМАН ${caught}! +25 🧠 и респект`, 2.2);
+        } else {
+          showMessage('РЫБАЛКА ЗАВЕРШЕНА', 1.2);
+        }
+        isFishing = false;
+        rod.visible = false;
+        bobber.visible = false;
+      }
+    }
+
+    brainrotCatalog[0].count = 1;
+    spawnBrainrotMesh(brainrotCatalog[0].color, brainrotCatalog[0].shape, 0);
+    updateHud();
+
+    const clock = new THREE.Clock();
+    let wsSendTimer = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const nowSec = performance.now() * 0.001;
+
+      const pps = getTotalPps();
+      if (pps > 0) {
+        brainPoints += pps * dt;
+        brainEl.textContent = Math.floor(brainPoints);
+        if (shopModal.classList.contains('open')) {
+          document.getElementById('shop-brain-balance').textContent = Math.floor(brainPoints);
+        }
+        if (bobModal.classList.contains('open')) {
+          document.getElementById('bob-shop-brain').textContent = Math.floor(brainPoints);
+        }
+      }
+
+      if (msgTimer > 0) {
+        msgTimer -= dt;
+        if (msgTimer <= 0) centerMsg.classList.remove('show');
+      }
+
+      if (gazTimer > 0) {
+        gazTimer -= dt;
+        boostBar.style.width = `${(gazTimer / 5.5) * 100}%`;
+        if (gazTimer <= 0) {
+          gazVignette.style.opacity = '0';
+          boostBar.style.width = '100%';
+        }
+      } else {
+        boostBar.style.width = `${Math.min(100, (gazCount / 3) * 100)}%`;
+      }
+
+      if (bobTimer > 0) {
+        bobTimer -= dt;
+        if (bobTimer <= 0) {
+          bobVignette.style.opacity = '0';
+          updateHud();
+        }
+      }
+
+      if (cabbageTimer > 0) {
+        cabbageTimer -= dt;
+        cabbageMesh.scale.lerp(new THREE.Vector3(1.25, 1.25, 1.25), Math.min(1, dt * 6));
+        if (cabbageTimer <= 0) {
+          cabbageVignette.style.opacity = '0';
+          cabbageMesh.scale.setScalar(1);
+          updateHud();
+        }
+      }
+
+      const distToPier = Math.hypot(pos.x - pierPos.x, pos.z - pierPos.z);
+      const distToKiosk = Math.hypot(pos.x - kioskPos.x, pos.z - kioskPos.z);
+
+      if (!freeCamActive && distToKiosk < 10) {
+        promptEl.textContent = 'Лавка «Газява & Орэшки Биг Боб» — нажми [M]';
+        promptEl.classList.add('show');
+      } else if (!freeCamActive && distToPier < 14 && !isFishing) {
+        promptEl.textContent = 'Нажми [F] чтобы закинуть удочку';
+        promptEl.classList.add('show');
+      } else if (!freeCamActive && isFishing && fishBite) {
+        promptEl.textContent = 'КЛЮЁТ! Нажми [F] чтобы подсечь!';
+        promptEl.classList.add('show');
+      } else {
+        promptEl.classList.remove('show');
+      }
+
+      if (freeCamActive) {
+        const moveSpeed = (keys['ShiftLeft'] || keys['ShiftRight']) ? 46 : 24;
+        const forward = new THREE.Vector3(
+          Math.sin(freeCamYaw) * Math.cos(freeCamPitch),
+          Math.sin(freeCamPitch),
+          Math.cos(freeCamYaw) * Math.cos(freeCamPitch)
+        ).normalize();
+        const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+
+        if (keys['KeyW'] || keys['ArrowUp']) freeCamPos.addScaledVector(forward, moveSpeed * dt);
+        if (keys['KeyS'] || keys['ArrowDown']) freeCamPos.addScaledVector(forward, -moveSpeed * dt);
+        if (keys['KeyD'] || keys['ArrowRight']) freeCamPos.addScaledVector(right, moveSpeed * dt);
+        if (keys['KeyA'] || keys['ArrowLeft']) freeCamPos.addScaledVector(right, -moveSpeed * dt);
+        if (keys['KeyE'] || keys['Space']) freeCamPos.y += moveSpeed * 0.75 * dt;
+        if (keys['KeyQ']) freeCamPos.y -= moveSpeed * 0.75 * dt;
+
+        freeCamPos.x = Math.max(-160, Math.min(160, freeCamPos.x));
+        freeCamPos.z = Math.max(-160, Math.min(160, freeCamPos.z));
+        freeCamPos.y = Math.max(1.2, Math.min(120, freeCamPos.y));
+
+        camera.position.copy(freeCamPos);
+        camera.lookAt(freeCamPos.clone().add(forward));
+      } else if (isFishing) {
+        fishWaitTimer -= dt;
+        bobber.position.y = 0.25 + Math.sin(performance.now() * 0.005) * 0.06;
+        if (fishWaitTimer <= 0 && !fishBite) {
+          fishBite = true;
+          showMessage('КЛЮЁТ! ЖМИ [F]!', 1.5);
+        }
+        if (fishBite) {
+          bobber.position.y = -0.15 + Math.sin(performance.now() * 0.03) * 0.25;
+        }
+      } else {
+        const turbo = (gazTimer > 0 ? 1.65 : 1.0) * (bobTimer > 0 ? 1.2 : 1.0);
+        const maxSpeed = 34 * turbo;
+        const accel = 26 * turbo;
+
+        if (keys['KeyW'] || keys['ArrowUp']) speed += accel * dt;
+        else if (keys['KeyS'] || keys['ArrowDown']) speed -= accel * 1.15 * dt;
+        else speed *= Math.pow(0.28, dt);
+
+        speed = Math.max(-10, Math.min(maxSpeed, speed));
+
+        const turnInput = (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0) - (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0);
+        if (Math.abs(speed) > 0.6) {
+          heading += turnInput * 2.15 * dt * Math.sign(speed);
+        }
+
+        const wantWheelie = keys['Space'] && speed > 5;
+        const targetAngle = wantWheelie ? -0.46 : 0;
+        wheelieAngle += (targetAngle - wheelieAngle) * Math.min(1, dt * 8.5);
+        bikeBody.rotation.x = wheelieAngle;
+
+        if (wantWheelie && pos.y <= 0.05) {
+          score += 28 * dt * getRepMultiplier();
+          scoreEl.textContent = Math.floor(score);
+        }
+
+        pos.x += Math.sin(heading) * speed * dt;
+        pos.z += Math.cos(heading) * speed * dt;
+
+        pos.x = Math.max(-120, Math.min(120, pos.x));
+        pos.z = Math.max(-120, Math.min(120, pos.z));
+
+        for (const r of ramps) {
+          if (Math.hypot(pos.x - r.x, pos.z - r.z) < r.r && pos.y <= 0.1 && Math.abs(speed) > 12) {
+            velY = Math.min(15, Math.abs(speed) * 0.42);
+            score += 85 * getRepMultiplier();
+            scoreEl.textContent = Math.floor(score);
+            showMessage('ПРЫЖОК! +РЕСПЕКТ', 1.5);
+          }
+        }
+
+        velY -= 26 * dt;
+        pos.y += velY * dt;
+        if (pos.y < 0) { pos.y = 0; velY = 0; }
+
+        frontWheel.rotation.x += speed * dt * 2.2;
+        rearWheel.rotation.x += speed * dt * 2.2;
+      }
+
+      bike.position.copy(pos);
+      bike.rotation.y = heading;
+
+      // Отправка координат на WebSocket-сервер
+      wsSendTimer += dt;
+      if (isConnectedWs && socket && socket.readyState === WebSocket.OPEN && wsSendTimer >= 0.07) {
+        wsSendTimer = 0;
+        socket.send(JSON.stringify({
+          type: 'state',
+          nick: myNick,
+          color: myBikeColor,
+          x: pos.x,
+          y: pos.y,
+          z: pos.z,
+          heading,
+          wheelie: wheelieAngle < -0.15
+        }));
+      }
+
+      // Обновление 3D моделей живых игроков
+      remotePlayers.forEach(p => {
+        p.meshObj.root.position.lerp(new THREE.Vector3(p.x, p.y || 0, p.z), Math.min(1, dt * 14));
+        p.meshObj.root.rotation.y = p.heading || 0;
+        p.meshObj.body.rotation.x = p.wheelie ? -0.45 : 0;
+      });
+
+      // Пэтрик «капусточка»
+      const petrikTargetX = pos.x - Math.sin(heading) * 3.1 + Math.cos(heading) * 1.45;
+      const petrikTargetZ = pos.z - Math.cos(heading) * 3.1 - Math.sin(heading) * 1.45;
+      petrik.position.x += (petrikTargetX - petrik.position.x) * Math.min(1, dt * 6.2);
+      petrik.position.z += (petrikTargetZ - petrik.position.z) * Math.min(1, dt * 6.2);
+      petrik.position.y = Math.abs(Math.sin(nowSec * 8.5)) * 0.65;
+      petrik.rotation.y = heading;
+      earLeft.rotation.x = Math.sin(nowSec * 9) * 0.18;
+      earRight.rotation.x = -Math.sin(nowSec * 9) * 0.18;
+
+      spawnedBrainrots.forEach(br => {
+        const ud = br.userData;
+        const a = ud.angle + nowSec * ud.speed * 0.35;
+        br.position.x = Math.cos(a) * ud.radius;
+        br.position.z = 8 + Math.sin(a) * ud.radius;
+        br.position.y = Math.abs(Math.sin(nowSec * 3.2 + ud.phase)) * 1.4;
+        br.rotation.y += dt * 2.4;
+      });
+
+      spawnedPets.forEach(pet => {
+        const ud = pet.userData;
+        const perpX = Math.cos(heading) * ud.side * ud.offsetDist;
+        const perpZ = -Math.sin(heading) * ud.side * ud.offsetDist;
+        const backX = -Math.sin(heading) * 2.4;
+        const backZ = -Math.cos(heading) * 2.4;
+
+        const targetX = pos.x + perpX + backX;
+        const targetZ = pos.z + perpZ + backZ;
+        pet.position.x += (targetX - pet.position.x) * Math.min(1, dt * 6.5);
+        pet.position.z += (targetZ - pet.position.z) * Math.min(1, dt * 6.5);
+        pet.position.y = Math.abs(Math.sin(nowSec * 7 + ud.phase)) * 0.32;
+        pet.rotation.y = heading;
+      });
+
+      if (!freeCamActive) {
+        const camDist = camMode === 0 ? 9.5 : 14.5;
+        const camHeight = camMode === 0 ? 4.4 : 7.8;
+        const desiredCam = new THREE.Vector3(
+          pos.x - Math.sin(heading) * camDist,
+          pos.y + camHeight,
+          pos.z - Math.cos(heading) * camDist
+        );
+        camera.position.lerp(desiredCam, 0.1);
+        camera.lookAt(pos.x, pos.y + 1.6, pos.z);
+      }
+
+      speedEl.textContent = freeCamActive ? 'FREE' : Math.abs(Math.round(speed * 3.1));
+      const mapSize = isTouchDevice ? 92 : 116;
+      const center = mapSize / 2;
+      const scaleMap = (mapSize / 2) - 6;
+
+      mmPlayer.style.left = `${center + (pos.x / 120) * scaleMap}px`;
+      mmPlayer.style.top = `${center + (pos.z / 120) * scaleMap}px`;
+
+      mmPeers.innerHTML = '';
+      remotePlayers.forEach(p => {
+        const dot = document.createElement('div');
+        dot.className = 'mm-peer';
+        dot.style.background = p.color || '#38bdf8';
+        dot.style.left = `${center + (p.x / 120) * scaleMap}px`;
+        dot.style.top = `${center + (p.z / 120) * scaleMap}px`;
+        mmPeers.appendChild(dot);
+      });
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
