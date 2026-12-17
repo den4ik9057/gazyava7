@@ -18,7 +18,7 @@
     }
     .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
     .panel {
-      background: rgba(15, 20, 25, 0.78);
+      background: rgba(15, 20, 25, 0.8);
       backdrop-filter: blur(8px);
       border: 1px solid rgba(255,255,255,0.16);
       border-radius: 14px;
@@ -56,7 +56,7 @@
     .hud-btn.mp { border-color: #38bdf8; color: #bae6fd; }
     .hud-btn.freecam { border-color: #f472b6; color: #fbcfe8; }
 
-    /* Кликер слева */
+    /* Кликер слева (ПК) */
     #clicker-box {
       position: fixed; left: 12px; top: 54%; transform: translateY(-50%);
       z-index: 6; pointer-events: auto;
@@ -84,29 +84,30 @@
     }
     body.is-touch #touch-controls { display: block; }
     .touch-pad {
-      position: fixed; bottom: 14px; left: 14px; pointer-events: auto;
-      display: grid; grid-template-columns: 52px 52px 52px; grid-template-rows: 48px 48px; gap: 6px;
+      position: fixed; bottom: 10px; left: 10px; pointer-events: auto;
+      display: grid; grid-template-columns: 44px 44px 44px; grid-template-rows: 38px 38px; gap: 4px;
     }
     .t-btn {
-      background: rgba(20, 25, 35, 0.78); border: 1px solid rgba(255,255,255,0.34);
-      border-radius: 12px; color: #fff; font-size: 17px; font-weight: 800;
+      background: rgba(20, 25, 35, 0.84); border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 10px; color: #fff; font-size: 14px; font-weight: 800;
       display: flex; align-items: center; justify-content: center; touch-action: none;
     }
     .t-btn:active { background: rgba(255, 209, 102, 0.45); }
     .touch-actions {
-      position: fixed; bottom: 14px; right: 14px; pointer-events: auto;
-      display: flex; flex-direction: column; gap: 6px; align-items: flex-end;
+      position: fixed; bottom: 10px; right: 10px; pointer-events: auto;
+      display: grid; grid-template-columns: auto auto; gap: 5px;
     }
     .t-act {
-      background: rgba(20, 25, 35, 0.84); border: 1px solid #ffd166;
-      border-radius: 11px; padding: 7px 11px; font-size: 11px; font-weight: 800; color: #ffe066;
+      background: rgba(20, 25, 35, 0.88); border: 1px solid #ffd166;
+      border-radius: 9px; padding: 6px 9px; font-size: 10px; font-weight: 800; color: #ffe066;
+      white-space: nowrap;
     }
 
     #center-msg {
-      align-self: center; text-align: center; font-size: 20px; font-weight: 900;
+      align-self: center; text-align: center; font-size: 18px; font-weight: 900;
       text-transform: uppercase; letter-spacing: 1px; color: #ffe066;
       text-shadow: 0 4px 18px rgba(0,0,0,0.9); opacity: 0;
-      transition: opacity 0.22s, transform 0.22s; transform: scale(0.92); max-width: 82vw;
+      transition: opacity 0.22s, transform 0.22s; transform: scale(0.92); max-width: 80vw;
     }
     #center-msg.show { opacity: 1; transform: scale(1); }
 
@@ -126,8 +127,9 @@
       padding: 1px 6px; font-weight: 700; color: #fff; font-size: 11px;
     }
 
-    .speedo { text-align: right; min-width: 130px; }
-    .speed-val { font-size: 34px; font-weight: 900; line-height: 1; color: #fff; }
+    .right-hud { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .speedo { text-align: right; min-width: 125px; }
+    .speed-val { font-size: 32px; font-weight: 900; line-height: 1; color: #fff; }
     .speed-unit { font-size: 10px; color: #cbd5e1; letter-spacing: 1px; }
     .bar-wrap {
       width: 100%; height: 7px; background: rgba(255,255,255,0.15);
@@ -143,20 +145,20 @@
     #cabbage-vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle, transparent 46%, rgba(112, 224, 0, 0.35) 100%); opacity: 0; transition: opacity 0.35s; z-index: 3; }
 
     #minimap {
-      width: 110px; height: 110px; border-radius: 50%;
+      width: 104px; height: 104px; border-radius: 50%;
       background: rgba(15, 30, 20, 0.8); border: 2px solid rgba(255,255,255,0.35);
-      position: relative; overflow: hidden; margin-bottom: 6px;
+      position: relative; overflow: hidden;
     }
-    .mm-pond { position: absolute; width: 36px; height: 28px; border-radius: 50%; background: #2ec4b6; top: 14px; right: 15px; opacity: 0.9; }
-    .mm-road { position: absolute; width: 8px; height: 110px; background: #9c7a54; left: 51px; top: 0; opacity: 0.8; }
-    .mm-kiosk { position: absolute; width: 8px; height: 8px; background: #ffbe0b; border: 1px solid #fff; border-radius: 2px; left: 39px; top: 43px; }
+    .mm-pond { position: absolute; width: 34px; height: 26px; border-radius: 50%; background: #2ec4b6; top: 14px; right: 14px; opacity: 0.9; }
+    .mm-road { position: absolute; width: 8px; height: 104px; background: #9c7a54; left: 48px; top: 0; opacity: 0.8; }
+    .mm-kiosk { position: absolute; width: 8px; height: 8px; background: #ffbe0b; border: 1px solid #fff; border-radius: 2px; left: 36px; top: 40px; }
     #mm-player { position: absolute; width: 10px; height: 10px; background: #ff3b30; border: 2px solid #fff; border-radius: 50%; transform: translate(-50%, -50%); }
     .mm-peer { position: absolute; width: 8px; height: 8px; background: #38bdf8; border: 1px solid #fff; border-radius: 50%; transform: translate(-50%, -50%); }
 
     #prompt {
-      position: fixed; bottom: 132px; left: 50%; transform: translateX(-50%);
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
       background: rgba(0,0,0,0.85); border: 1px solid #ffbe0b;
-      padding: 7px 14px; border-radius: 99px; font-weight: 700; font-size: 12px;
+      padding: 6px 12px; border-radius: 99px; font-weight: 700; font-size: 11px;
       color: #ffe066; opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 7;
       white-space: nowrap;
     }
@@ -165,56 +167,61 @@
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
       backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center;
-      z-index: 20; padding: 16px;
+      z-index: 20; padding: 14px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%; max-width: 720px; max-height: 85vh; overflow-y: auto;
       background: #161b22; border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 20px; padding: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.75);
+      border-radius: 20px; padding: 18px; box-shadow: 0 20px 60px rgba(0,0,0,0.75);
     }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 12px; margin-bottom: 14px; }
-    .modal-head h2 { font-size: 18px; color: #ffd166; }
-    .close-btn { background: rgba(255,255,255,0.12); border: none; color: #fff; width: 34px; height: 34px; border-radius: 10px; font-size: 18px; cursor: pointer; }
-    .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; margin: 12px 0 8px; }
-    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
-    .item-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
-    .item-card h3 { font-size: 14px; color: #fff; }
-    .item-card p { font-size: 12px; color: #cbd5e1; line-height: 1.35; }
-    .item-meta { font-size: 11px; color: #90f1ef; font-weight: 700; }
-    .buy-btn { background: linear-gradient(135deg, #ffd166, #f77f00); color: #111; border: none; border-radius: 9px; padding: 8px 10px; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 10px; margin-bottom: 12px; }
+    .modal-head h2 { font-size: 16px; color: #ffd166; }
+    .close-btn { background: rgba(255,255,255,0.12); border: none; color: #fff; width: 32px; height: 32px; border-radius: 10px; font-size: 16px; cursor: pointer; }
+    .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; margin: 10px 0 6px; }
+    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+    .item-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+    .item-card h3 { font-size: 13px; color: #fff; }
+    .item-card p { font-size: 11px; color: #cbd5e1; line-height: 1.3; }
+    .item-meta { font-size: 10px; color: #90f1ef; font-weight: 700; }
+    .buy-btn { background: linear-gradient(135deg, #ffd166, #f77f00); color: #111; border: none; border-radius: 8px; padding: 7px 9px; font-weight: 800; font-size: 11px; cursor: pointer; }
     .buy-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .mp-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
-    .mp-input { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.25); color: #fff; padding: 8px 12px; border-radius: 10px; font-size: 13px; flex: 1; min-width: 170px; }
-    .peer-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-    .peer-item { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 9px 12px; font-size: 13px; display: flex; justify-content: space-between; }
+    .mp-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
+    .mp-input { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.25); color: #fff; padding: 7px 10px; border-radius: 10px; font-size: 12px; flex: 1; min-width: 150px; }
+    .peer-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+    .peer-item { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 8px 10px; font-size: 12px; display: flex; justify-content: space-between; }
 
-    @media (max-width: 768px) {
+    /* Адаптив для телефонов (портрет и ландшафт) */
+    @media (max-width: 920px) and (max-height: 600px), (max-width: 600px) {
+      #hud { padding: 6px 8px; }
       .controls { display: none; }
       #clicker-box {
-        left: 10px; top: auto; bottom: 128px; transform: none;
-        width: 96px; padding: 6px; border-radius: 12px;
+        left: auto; right: 8px; top: 82px; transform: none;
+        width: auto; flex-direction: row; padding: 5px 8px; border-radius: 99px; gap: 6px;
       }
-      #clicker-btn { width: 46px; height: 46px; font-size: 20px; }
-      .clicker-info { font-size: 10px; }
-      .title-badge h1 { font-size: 13px; }
-      .stats { gap: 6px; font-size: 11px; }
-      .stat span { font-size: 13px; }
-      .hud-btn { padding: 5px 8px; font-size: 10px; }
-      #minimap { width: 76px; height: 76px; margin-bottom: 4px; }
-      .mm-pond { width: 24px; height: 19px; top: 10px; right: 10px; }
-      .mm-road { width: 6px; height: 76px; left: 35px; }
-      .mm-kiosk { left: 27px; top: 30px; }
-      .speedo { min-width: 104px; padding: 7px 9px; }
-      .speed-val { font-size: 26px; }
-      .touch-pad {
-        bottom: 12px; left: 12px;
-        grid-template-columns: 46px 46px 46px; grid-template-rows: 42px 42px; gap: 5px;
+      #clicker-btn { width: 32px; height: 32px; font-size: 16px; border-width: 2px; }
+      .clicker-info { display: flex; gap: 6px; font-size: 9px; text-align: left; }
+      .title-badge { padding: 5px 8px; border-radius: 10px; max-width: 100%; }
+      .title-badge h1 { font-size: 11px; }
+      .title-badge p { font-size: 9px; margin-top: 1px; }
+      .hud-btns { margin-top: 4px; gap: 4px; }
+      .hud-btn { padding: 4px 6px; font-size: 9px; border-radius: 7px; }
+      .stats { padding: 5px 8px; border-radius: 10px; gap: 5px; font-size: 9px; }
+      .stat span { font-size: 11px; margin-left: 2px; }
+      .bottom-bar { justify-content: center; align-items: flex-end; }
+      .right-hud {
+        position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
+        flex-direction: row; align-items: flex-end; gap: 6px; z-index: 7;
       }
-      .t-btn { font-size: 15px; border-radius: 10px; }
-      .touch-actions { bottom: 12px; right: 12px; gap: 5px; }
-      .t-act { padding: 6px 9px; font-size: 10px; }
-      #prompt { bottom: 185px; font-size: 11px; max-width: 92vw; }
+      #minimap { width: 56px; height: 56px; }
+      .mm-pond { width: 18px; height: 14px; top: 7px; right: 7px; }
+      .mm-road { width: 4px; height: 56px; left: 26px; }
+      .mm-kiosk { width: 6px; height: 6px; left: 19px; top: 21px; }
+      .speedo { min-width: 78px; padding: 5px 7px; border-radius: 10px; }
+      .speed-val { font-size: 18px; }
+      .speed-unit { font-size: 8px; }
+      .bar-wrap { height: 5px; margin-top: 3px; }
+      #center-msg { font-size: 13px; margin-bottom: 68px; }
     }
   </style>
 </head>
@@ -260,10 +267,10 @@
         <p>Статус сети: <b id="ws-status-text" style="color:#ffbe0b;">Подключение к серверу...</b></p>
         <div class="hud-btns">
           <button class="hud-btn mp" id="open-mp-btn">[U] Сервер / Игроки (<span id="mp-count-btn">1</span>)</button>
-          <button class="hud-btn freecam" id="freecam-btn">[V] Свободная камера</button>
-          <button class="hud-btn petrik" id="feed-petrik-btn">[P] Пэтрику капусточку 🥬 (<span id="cabbage-btn-count">3</span>)</button>
+          <button class="hud-btn freecam" id="freecam-btn">[V] Фрикам</button>
+          <button class="hud-btn petrik" id="feed-petrik-btn">[P] Пэтрик 🥬 (<span id="cabbage-btn-count">3</span>)</button>
           <button class="hud-btn shop" id="open-shop-btn">[B] Магазин</button>
-          <button class="hud-btn bobshop" id="open-bob-btn">[M] Газява &amp; Биг Боб</button>
+          <button class="hud-btn bobshop" id="open-bob-btn">[M] Лавка</button>
           <button class="hud-btn clicker" id="eat-bob-btn">[H] Биг Боб (<span id="bob-count-btn">1</span>)</button>
         </div>
       </div>
@@ -272,7 +279,7 @@
         <div class="stat mp">Онлайн:<span id="mp-val">1</span></div>
         <div class="stat brain">Брейнроты:<span id="brain-val">0</span></div>
         <div class="stat">Респект:<span id="score-val">0</span></div>
-        <div class="stat cabbage">Капусточка:<span id="cabbage-val">3</span></div>
+        <div class="stat cabbage">Капуста:<span id="cabbage-val">3</span></div>
         <div class="stat fish">Улов:<span id="fish-val">0</span></div>
         <div class="stat gaz">Газява:<span id="gaz-val">3</span></div>
         <div class="stat bob">Биг Боб:<span id="bob-val">1</span></div>
@@ -288,24 +295,24 @@
         <div><span class="key">B</span> — магазин &nbsp; <span class="key">M</span> — лавка Газява &amp; Биг Боб &nbsp; <span class="key">C</span> — камера байка &nbsp; <span class="key">R</span> — сброс</div>
       </div>
 
-      <div style="display:flex; flex-direction:column; align-items:flex-end; margin-bottom: 98px;">
+      <div class="right-hud">
         <div id="minimap">
           <div class="mm-road"></div>
           <div class="mm-pond"></div>
           <div class="mm-kiosk"></div>
           <div id="mm-peers"></div>
-          <div id="mm-player" style="left:55px; top:55px;"></div>
+          <div id="mm-player" style="left:52px; top:52px;"></div>
         </div>
         <div class="panel speedo">
           <div class="speed-val" id="speed-val">0</div>
-          <div class="speed-unit">КМ/Ч • СТАНТ-БАЙК</div>
+          <div class="speed-unit">КМ/Ч • БАЙК</div>
           <div class="bar-wrap"><div class="bar-fill" id="boost-bar"></div></div>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="prompt">Подъехал к лавке! Нажми [M] (Газява и Орэшки Биг Боб)</div>
+  <div id="prompt">Лавка «Газява &amp; Орэшки Биг Боб» — нажми [M]</div>
 
   <!-- Модальное окно 1: Магазин -->
   <div class="modal-backdrop" id="shop-modal">
@@ -314,8 +321,8 @@
         <h2>МАГАЗИН СЕЛА — КЛИКЕР, БРЕЙНРОТЫ, ПИТОМЦЫ И ПЭТРИК</h2>
         <button class="close-btn" id="close-shop-btn">✕</button>
       </div>
-      <div style="font-size:14px; margin-bottom:8px;">
-        Твой баланс: <b style="color:#c77dff;" id="shop-brain-balance">0</b> 🧠 &nbsp;|&nbsp;
+      <div style="font-size:13px; margin-bottom:8px;">
+        Брейнроты: <b style="color:#c77dff;" id="shop-brain-balance">0</b> 🧠 &nbsp;|&nbsp;
         Респект: <b style="color:#ffd166;" id="shop-rep-balance">0</b> &nbsp;|&nbsp;
         Капусточка: <b style="color:#70e000;" id="shop-cabbage-balance">3</b> 🥬
       </div>
@@ -335,7 +342,7 @@
         <h2>ЛАВКА «ГАЗЯВА &amp; ОРЭШКИ БИГ БОБ»</h2>
         <button class="close-btn" id="close-bob-btn">✕</button>
       </div>
-      <div style="font-size:14px; margin-bottom:12px;">
+      <div style="font-size:13px; margin-bottom:10px;">
         Брейнроты: <b style="color:#c77dff;" id="bob-shop-brain">0</b> 🧠 &nbsp;|&nbsp;
         Респект: <b style="color:#ffd166;" id="bob-shop-rep">0</b>
       </div>
@@ -350,8 +357,8 @@
         <h2>РЕАЛЬНЫЙ МУЛЬТИПЛЕЕР (ПК + ТЕЛЕФОН)</h2>
         <button class="close-btn" id="close-mp-btn">✕</button>
       </div>
-      <p style="font-size:12px; color:#cbd5e1; margin-bottom:12px; line-height:1.45;">
-        Сервер: <code>wss://gazyava7.onrender.com</code>. Ник и цвет байка автоматически сохраняются в браузере.
+      <p style="font-size:12px; color:#cbd5e1; margin-bottom:10px; line-height:1.4;">
+        Сервер: <code>wss://gazyava7.onrender.com</code>. Ник и цвет байка сохраняются автоматически.
       </p>
       <div class="mp-row">
         <input type="text" class="mp-input" id="mp-ws-url" value="wss://gazyava7.onrender.com" placeholder="wss://gazyava7.onrender.com" />
@@ -359,7 +366,7 @@
       </div>
       <div class="mp-row">
         <input type="text" class="mp-input" id="mp-nick-input" maxlength="18" value="0ks1de" placeholder="Твой ник" />
-        <input type="color" id="mp-color-input" value="#ff5500" style="width:44px; height:36px; border:none; background:none; cursor:pointer;" />
+        <input type="color" id="mp-color-input" value="#ff5500" style="width:42px; height:34px; border:none; background:none; cursor:pointer;" />
         <button class="buy-btn" id="mp-apply-btn">Сохранить профиль</button>
       </div>
       <div class="section-title">Живые игроки в комнате</div>
@@ -408,6 +415,10 @@
 
     const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
     if (isTouchDevice) document.body.classList.add('is-touch');
+
+    function isMobileLayout() {
+      return window.innerWidth <= 600 || (window.innerWidth <= 920 && window.innerHeight <= 600);
+    }
 
     // === СЦЕНА И ГРАФИКА ===
     const scene = new THREE.Scene();
@@ -1731,9 +1742,9 @@
       }
 
       speedEl.textContent = freeCamActive ? 'FREE' : Math.abs(Math.round(speed * 3.1));
-      const mapSize = window.innerWidth <= 768 ? 76 : 110;
+      const mapSize = isMobileLayout() ? 56 : 104;
       const center = mapSize / 2;
-      const scaleMap = (mapSize / 2) - 5;
+      const scaleMap = (mapSize / 2) - 4;
 
       mmPlayer.style.left = `${center + (pos.x / 120) * scaleMap}px`;
       mmPlayer.style.top = `${center + (pos.z / 120) * scaleMap}px`;
