@@ -12,11 +12,45 @@
     /* HUD */
     #hud {
       position: fixed; inset: 0; pointer-events: none;
-      display: flex; flex-direction: column; justify-content: space-between;
-      padding: 12px;
       z-index: 5;
     }
-    .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+
+    .hud-item {
+      position: fixed;
+      pointer-events: auto;
+      transform-origin: top left;
+      touch-action: auto;
+    }
+
+    body.hud-edit-mode .hud-item {
+      outline: 2px dashed rgba(56, 189, 248, 0.9);
+      background-color: rgba(15, 23, 42, 0.88);
+      cursor: grab;
+      touch-action: none;
+      z-index: 15;
+    }
+    body.hud-edit-mode .hud-item.hud-dragging {
+      cursor: grabbing;
+      outline-color: #ffd166;
+      z-index: 18;
+    }
+    body.hud-edit-mode .hud-item.hud-selected {
+      outline: 2.5px solid #ffd166;
+      box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.25);
+    }
+    body.hud-edit-mode .hud-item * {
+      pointer-events: none;
+    }
+
+    .hud-item.hud-hidden-item {
+      display: none !important;
+    }
+    body.hud-edit-mode .hud-item.hud-hidden-item {
+      display: block !important;
+      opacity: 0.35;
+      filter: grayscale(0.8);
+    }
+
     .panel {
       background: rgba(15, 20, 25, 0.8);
       backdrop-filter: blur(8px);
@@ -25,12 +59,16 @@
       padding: 9px 12px;
       box-shadow: 0 8px 28px rgba(0,0,0,0.45);
     }
+
+    /* Дефолтные позиции элементов */
+    #hud-title { top: 12px; left: 12px; max-width: 620px; }
     .title-badge h1 {
-      font-size: 16px; letter-spacing: 0.7px; color: #ffd166;
+      font-size: 15px; letter-spacing: 0.6px; color: #ffd166;
       text-shadow: 0 2px 10px rgba(255, 209, 102, 0.45);
     }
     .title-badge p { font-size: 11px; color: #d0d7de; margin-top: 2px; }
 
+    #hud-stats { top: 12px; right: 12px; }
     .stats { display: flex; gap: 10px; font-size: 12px; font-weight: 700; flex-wrap: wrap; align-items: center; }
     .stat span { color: #ffd166; font-size: 15px; margin-left: 3px; }
     .stat.brain span { color: #c77dff; }
@@ -40,7 +78,7 @@
     .stat.cabbage span { color: #70e000; }
     .stat.mp span { color: #38bdf8; }
 
-    .hud-btns { display: flex; gap: 6px; pointer-events: auto; margin-top: 7px; flex-wrap: wrap; }
+    .hud-btns { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
     .hud-btn {
       background: linear-gradient(135deg, #2b2d42, #1a1b26);
       border: 1px solid rgba(255,255,255,0.28);
@@ -55,11 +93,12 @@
     .hud-btn.petrik { border-color: #70e000; color: #ccff33; }
     .hud-btn.mp { border-color: #38bdf8; color: #bae6fd; }
     .hud-btn.freecam { border-color: #f472b6; color: #fbcfe8; }
+    .hud-btn.customize { border-color: #34d399; color: #a7f3d0; }
 
-    /* Кликер слева (ПК) */
+    /* Кликер */
     #clicker-box {
-      position: fixed; left: 12px; top: 54%; transform: translateY(-50%);
-      z-index: 6; pointer-events: auto;
+      left: 12px; top: 54%;
+      z-index: 6;
       display: flex; flex-direction: column; align-items: center; gap: 5px;
       background: rgba(15, 18, 28, 0.85);
       border: 1px solid rgba(199, 125, 255, 0.45);
@@ -79,47 +118,51 @@
     .clicker-info b { color: #ffd166; }
 
     /* Сенсорное управление для телефона */
-    #touch-controls {
-      position: fixed; inset: 0; pointer-events: none; z-index: 8; display: none;
+    #touch-pad {
+      bottom: 12px; left: 12px; z-index: 8; display: none;
+      grid-template-columns: 50px 50px 50px; grid-template-rows: 44px 44px; gap: 5px;
     }
-    body.is-touch #touch-controls { display: block; }
-    .touch-pad {
-      position: fixed; bottom: 10px; left: 10px; pointer-events: auto;
-      display: grid; grid-template-columns: 44px 44px 44px; grid-template-rows: 38px 38px; gap: 4px;
-    }
+    body.is-touch #touch-pad { display: grid; }
+    body.hud-edit-mode #touch-pad { display: grid; }
+
     .t-btn {
       background: rgba(20, 25, 35, 0.84); border: 1px solid rgba(255,255,255,0.35);
-      border-radius: 10px; color: #fff; font-size: 14px; font-weight: 800;
+      border-radius: 10px; color: #fff; font-size: 16px; font-weight: 800;
       display: flex; align-items: center; justify-content: center; touch-action: none;
     }
     .t-btn:active { background: rgba(255, 209, 102, 0.45); }
-    .touch-actions {
-      position: fixed; bottom: 10px; right: 10px; pointer-events: auto;
-      display: grid; grid-template-columns: auto auto; gap: 5px;
+
+    #touch-actions {
+      bottom: 12px; right: 12px; z-index: 8; display: none;
+      grid-template-columns: auto auto; gap: 6px;
     }
+    body.is-touch #touch-actions { display: grid; }
+    body.hud-edit-mode #touch-actions { display: grid; }
+
     .t-act {
       background: rgba(20, 25, 35, 0.88); border: 1px solid #ffd166;
-      border-radius: 9px; padding: 6px 9px; font-size: 10px; font-weight: 800; color: #ffe066;
-      white-space: nowrap;
+      border-radius: 9px; padding: 7px 10px; font-size: 11px; font-weight: 800; color: #ffe066;
+      white-space: nowrap; cursor: pointer;
     }
 
     #center-msg {
-      align-self: center; text-align: center; font-size: 18px; font-weight: 900;
+      position: fixed; top: 38%; left: 50%; transform: translate(-50%, -50%) scale(0.92);
+      text-align: center; font-size: 18px; font-weight: 900;
       text-transform: uppercase; letter-spacing: 1px; color: #ffe066;
       text-shadow: 0 4px 18px rgba(0,0,0,0.9); opacity: 0;
-      transition: opacity 0.22s, transform 0.22s; transform: scale(0.92); max-width: 80vw;
+      transition: opacity 0.22s, transform 0.22s; max-width: 80vw; pointer-events: none; z-index: 9;
     }
-    #center-msg.show { opacity: 1; transform: scale(1); }
+    #center-msg.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 
     #freecam-badge {
-      position: fixed; top: 88px; left: 50%; transform: translateX(-50%);
+      position: fixed; top: 96px; left: 50%; transform: translateX(-50%);
       background: rgba(244, 114, 182, 0.25); border: 1px solid #f472b6;
       color: #fbcfe8; padding: 5px 12px; border-radius: 99px;
-      font-size: 11px; font-weight: 800; display: none; z-index: 7;
+      font-size: 11px; font-weight: 800; display: none; z-index: 7; pointer-events: none;
     }
     #freecam-badge.show { display: block; }
 
-    .bottom-bar { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+    #hud-controls { bottom: 12px; left: 12px; z-index: 6; }
     .controls { font-size: 12px; line-height: 1.5; color: #e2e8f0; }
     .key {
       display: inline-block; background: rgba(255,255,255,0.18);
@@ -127,7 +170,8 @@
       padding: 1px 6px; font-weight: 700; color: #fff; font-size: 11px;
     }
 
-    .right-hud { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    #hud-minimap { bottom: 114px; right: 12px; z-index: 6; }
+    #hud-speedo { bottom: 12px; right: 12px; z-index: 6; }
     .speedo { text-align: right; min-width: 125px; }
     .speed-val { font-size: 32px; font-weight: 900; line-height: 1; color: #fff; }
     .speed-unit { font-size: 10px; color: #cbd5e1; letter-spacing: 1px; }
@@ -145,29 +189,50 @@
     #cabbage-vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle, transparent 46%, rgba(112, 224, 0, 0.35) 100%); opacity: 0; transition: opacity 0.35s; z-index: 3; }
 
     #minimap {
-      width: 104px; height: 104px; border-radius: 50%;
-      background: rgba(15, 30, 20, 0.8); border: 2px solid rgba(255,255,255,0.35);
+      width: 96px; height: 96px; border-radius: 50%;
+      background: rgba(15, 30, 20, 0.82); border: 2px solid rgba(255,255,255,0.35);
       position: relative; overflow: hidden;
     }
-    .mm-pond { position: absolute; width: 34px; height: 26px; border-radius: 50%; background: #2ec4b6; top: 14px; right: 14px; opacity: 0.9; }
-    .mm-road { position: absolute; width: 8px; height: 104px; background: #9c7a54; left: 48px; top: 0; opacity: 0.8; }
-    .mm-kiosk { position: absolute; width: 8px; height: 8px; background: #ffbe0b; border: 1px solid #fff; border-radius: 2px; left: 36px; top: 40px; }
-    #mm-player { position: absolute; width: 10px; height: 10px; background: #ff3b30; border: 2px solid #fff; border-radius: 50%; transform: translate(-50%, -50%); }
+    .mm-pond { position: absolute; width: 32px; height: 24px; border-radius: 50%; background: #2ec4b6; top: 12px; right: 12px; opacity: 0.9; }
+    .mm-road { position: absolute; width: 7px; height: 96px; background: #9c7a54; left: 44px; top: 0; opacity: 0.8; }
+    .mm-kiosk { position: absolute; width: 7px; height: 7px; background: #ffbe0b; border: 1px solid #fff; border-radius: 2px; left: 33px; top: 37px; }
+    #mm-player { position: absolute; width: 9px; height: 9px; background: #ff3b30; border: 2px solid #fff; border-radius: 50%; transform: translate(-50%, -50%); }
     .mm-peer { position: absolute; width: 8px; height: 8px; background: #38bdf8; border: 1px solid #fff; border-radius: 50%; transform: translate(-50%, -50%); }
 
     #prompt {
-      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      bottom: 132px; left: 50%; transform: translateX(-50%);
       background: rgba(0,0,0,0.85); border: 1px solid #ffbe0b;
       padding: 6px 12px; border-radius: 99px; font-weight: 700; font-size: 11px;
       color: #ffe066; opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 7;
       white-space: nowrap;
     }
     #prompt.show { opacity: 1; }
+    body.hud-edit-mode #prompt { opacity: 1; pointer-events: auto; }
+
+    /* Панель управления выбранным элементом HUD */
+    #hud-editor-bar {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      z-index: 25; display: none;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid #34d399; border-radius: 14px;
+      padding: 8px 12px; gap: 8px; align-items: center; flex-wrap: wrap;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.75);
+      max-width: 96vw;
+    }
+    #hud-editor-bar.open { display: flex; }
+    .ed-label { font-size: 11px; font-weight: 800; color: #a7f3d0; }
+    .ed-btn {
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);
+      color: #fff; border-radius: 8px; padding: 5px 8px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .ed-btn.warn { border-color: #f87171; color: #fecaca; }
+    .ed-btn.ok { background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; }
+    .ed-range { width: 80px; accent-color: #34d399; cursor: pointer; }
 
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
       backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center;
-      z-index: 20; padding: 14px;
+      z-index: 30; padding: 14px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
@@ -191,37 +256,40 @@
     .peer-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
     .peer-item { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 8px 10px; font-size: 12px; display: flex; justify-content: space-between; }
 
-    /* Адаптив для телефонов (портрет и ландшафт) */
+    /* Базовый компактный старт на мобилках (если раскладка ещё не кастомизирована) */
     @media (max-width: 920px) and (max-height: 600px), (max-width: 600px) {
-      #hud { padding: 6px 8px; }
-      .controls { display: none; }
+      #hud-controls { display: none; }
+      #hud-title { top: 8px; left: 8px; padding: 6px 8px; border-radius: 10px; }
+      .title-badge h1 { font-size: 11px; }
+      .title-badge p { font-size: 9px; }
+      .hud-btns { margin-top: 4px; gap: 4px; }
+      .hud-btn { padding: 4px 6px; font-size: 9px; border-radius: 7px; }
+      #hud-stats { top: 8px; right: 8px; padding: 6px 8px; border-radius: 10px; max-width: 48vw; }
+      .stats { gap: 5px; font-size: 9px; }
+      .stat span { font-size: 11px; margin-left: 2px; }
       #clicker-box {
-        left: auto; right: 8px; top: 82px; transform: none;
+        left: auto; right: 8px; top: 76px;
         width: auto; flex-direction: row; padding: 5px 8px; border-radius: 99px; gap: 6px;
       }
       #clicker-btn { width: 32px; height: 32px; font-size: 16px; border-width: 2px; }
       .clicker-info { display: flex; gap: 6px; font-size: 9px; text-align: left; }
-      .title-badge { padding: 5px 8px; border-radius: 10px; max-width: 100%; }
-      .title-badge h1 { font-size: 11px; }
-      .title-badge p { font-size: 9px; margin-top: 1px; }
-      .hud-btns { margin-top: 4px; gap: 4px; }
-      .hud-btn { padding: 4px 6px; font-size: 9px; border-radius: 7px; }
-      .stats { padding: 5px 8px; border-radius: 10px; gap: 5px; font-size: 9px; }
-      .stat span { font-size: 11px; margin-left: 2px; }
-      .bottom-bar { justify-content: center; align-items: flex-end; }
-      .right-hud {
-        position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
-        flex-direction: row; align-items: flex-end; gap: 6px; z-index: 7;
-      }
-      #minimap { width: 56px; height: 56px; }
-      .mm-pond { width: 18px; height: 14px; top: 7px; right: 7px; }
-      .mm-road { width: 4px; height: 56px; left: 26px; }
-      .mm-kiosk { width: 6px; height: 6px; left: 19px; top: 21px; }
-      .speedo { min-width: 78px; padding: 5px 7px; border-radius: 10px; }
+      #hud-minimap { bottom: 10px; left: 50%; right: auto; transform: translateX(-82px); }
+      #minimap { width: 54px; height: 54px; }
+      .mm-pond { width: 17px; height: 13px; top: 7px; right: 7px; }
+      .mm-road { width: 4px; height: 54px; left: 25px; }
+      .mm-kiosk { width: 6px; height: 6px; left: 18px; top: 20px; }
+      #hud-speedo { bottom: 10px; left: 50%; right: auto; transform: translateX(-16px); }
+      .speedo { min-width: 76px; padding: 5px 7px; border-radius: 10px; }
       .speed-val { font-size: 18px; }
       .speed-unit { font-size: 8px; }
       .bar-wrap { height: 5px; margin-top: 3px; }
-      #center-msg { font-size: 13px; margin-bottom: 68px; }
+      #touch-pad {
+        bottom: 10px; left: 10px;
+        grid-template-columns: 42px 42px 42px; grid-template-rows: 36px 36px; gap: 4px;
+      }
+      .t-btn { font-size: 14px; border-radius: 9px; }
+      #touch-actions { bottom: 10px; right: 10px; gap: 4px; }
+      .t-act { padding: 6px 8px; font-size: 10px; }
     }
   </style>
 </head>
@@ -232,19 +300,45 @@
   <div id="cabbage-vignette"></div>
   <div id="freecam-badge">СВОБОДНАЯ КАМЕРА: WASD + Q/E (или Space/Shift), ПКМ — обзор, [V] — выход</div>
 
-  <!-- Кликер -->
-  <div id="clicker-box">
-    <div style="font-weight:800; font-size:10px; color:#c77dff;">КЛИКЕР</div>
-    <button id="clicker-btn" title="Жми или нажми [E]">🧠</button>
-    <div class="clicker-info">
-      <div>Клик: <b id="cpc-val">+1</b> 🧠</div>
-      <div>П/сек: <b id="pps-val">0</b></div>
+  <div id="hud">
+    <!-- Шапка и кнопки -->
+    <div id="hud-title" class="hud-item panel title-badge" data-hud-id="title" data-hud-name="Меню и кнопки">
+      <h1>ГАЗЯВА 7: МУЛЬТИПЛЕЕР (ПК + ТЕЛЕФОН) &amp; ФРИКАМ</h1>
+      <p>Статус сети: <b id="ws-status-text" style="color:#ffbe0b;">Подключение к серверу...</b></p>
+      <div class="hud-btns">
+        <button class="hud-btn customize" id="toggle-hud-edit-btn">[I] Настроить HUD</button>
+        <button class="hud-btn mp" id="open-mp-btn">[U] Сервер / Игроки (<span id="mp-count-btn">1</span>)</button>
+        <button class="hud-btn freecam" id="freecam-btn">[V] Фрикам</button>
+        <button class="hud-btn petrik" id="feed-petrik-btn">[P] Пэтрик 🥬 (<span id="cabbage-btn-count">3</span>)</button>
+        <button class="hud-btn shop" id="open-shop-btn">[B] Магазин</button>
+        <button class="hud-btn bobshop" id="open-bob-btn">[M] Лавка</button>
+        <button class="hud-btn clicker" id="eat-bob-btn">[H] Биг Боб (<span id="bob-count-btn">1</span>)</button>
+      </div>
     </div>
-  </div>
 
-  <!-- Сенсорное управление для телефона -->
-  <div id="touch-controls">
-    <div class="touch-pad">
+    <!-- Статы -->
+    <div id="hud-stats" class="hud-item panel stats" data-hud-id="stats" data-hud-name="Счётчики">
+      <div class="stat mp">Онлайн:<span id="mp-val">1</span></div>
+      <div class="stat brain">Брейнроты:<span id="brain-val">0</span></div>
+      <div class="stat">Респект:<span id="score-val">0</span></div>
+      <div class="stat cabbage">Капуста:<span id="cabbage-val">3</span></div>
+      <div class="stat fish">Улов:<span id="fish-val">0</span></div>
+      <div class="stat gaz">Газява:<span id="gaz-val">3</span></div>
+      <div class="stat bob">Биг Боб:<span id="bob-val">1</span></div>
+    </div>
+
+    <!-- Кликер -->
+    <div id="clicker-box" class="hud-item" data-hud-id="clicker" data-hud-name="Кликер">
+      <div style="font-weight:800; font-size:10px; color:#c77dff;">КЛИКЕР</div>
+      <button id="clicker-btn" title="Жми или нажми [E]">🧠</button>
+      <div class="clicker-info">
+        <div>Клик: <b id="cpc-val">+1</b> 🧠</div>
+        <div>П/сек: <b id="pps-val">0</b></div>
+      </div>
+    </div>
+
+    <!-- Сенсорный пад (телефон) -->
+    <div id="touch-pad" class="hud-item" data-hud-id="touchPad" data-hud-name="Стрелки">
       <div></div>
       <div class="t-btn" data-key="KeyW">▲</div>
       <div></div>
@@ -252,67 +346,58 @@
       <div class="t-btn" data-key="KeyS">▼</div>
       <div class="t-btn" data-key="KeyD">▶</div>
     </div>
-    <div class="touch-actions">
+
+    <!-- Сенсорные действия (телефон) -->
+    <div id="touch-actions" class="hud-item" data-hud-id="touchActions" data-hud-name="Кнопки действий">
       <div class="t-act" id="t-wheelie">Вилли</div>
       <div class="t-act" id="t-gaz">Газява</div>
       <div class="t-act" id="t-bob">Биг Боб</div>
       <div class="t-act" id="t-petrik">Пэтрик 🥬</div>
     </div>
-  </div>
 
-  <div id="hud">
-    <div class="top-bar">
-      <div class="panel title-badge">
-        <h1>ГАЗЯВА 7: МУЛЬТИПЛЕЕР (ПК + ТЕЛЕФОН) &amp; ФРИКАМ</h1>
-        <p>Статус сети: <b id="ws-status-text" style="color:#ffbe0b;">Подключение к серверу...</b></p>
-        <div class="hud-btns">
-          <button class="hud-btn mp" id="open-mp-btn">[U] Сервер / Игроки (<span id="mp-count-btn">1</span>)</button>
-          <button class="hud-btn freecam" id="freecam-btn">[V] Фрикам</button>
-          <button class="hud-btn petrik" id="feed-petrik-btn">[P] Пэтрик 🥬 (<span id="cabbage-btn-count">3</span>)</button>
-          <button class="hud-btn shop" id="open-shop-btn">[B] Магазин</button>
-          <button class="hud-btn bobshop" id="open-bob-btn">[M] Лавка</button>
-          <button class="hud-btn clicker" id="eat-bob-btn">[H] Биг Боб (<span id="bob-count-btn">1</span>)</button>
-        </div>
-      </div>
+    <!-- Подсказка клавиш (ПК) -->
+    <div id="hud-controls" class="hud-item panel controls" data-hud-id="controls" data-hud-name="Подсказка клавиш">
+      <div><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> — байк &nbsp; <span class="key">Space</span> — вилли &nbsp; <span class="key">V</span> — фрикам &nbsp; <span class="key">U</span> — мультиплеер &nbsp; <span class="key">I</span> — HUD</div>
+      <div><span class="key">E</span> — кликер &nbsp; <span class="key">P</span> — Пэтрик капусточка &nbsp; <span class="key">G</span> — газява &nbsp; <span class="key">H</span> — Биг Боб &nbsp; <span class="key">F</span> — рыбалка</div>
+      <div><span class="key">B</span> — магазин &nbsp; <span class="key">M</span> — лавка Газява &amp; Биг Боб &nbsp; <span class="key">C</span> — камера байка &nbsp; <span class="key">R</span> — сброс</div>
+    </div>
 
-      <div class="panel stats">
-        <div class="stat mp">Онлайн:<span id="mp-val">1</span></div>
-        <div class="stat brain">Брейнроты:<span id="brain-val">0</span></div>
-        <div class="stat">Респект:<span id="score-val">0</span></div>
-        <div class="stat cabbage">Капуста:<span id="cabbage-val">3</span></div>
-        <div class="stat fish">Улов:<span id="fish-val">0</span></div>
-        <div class="stat gaz">Газява:<span id="gaz-val">3</span></div>
-        <div class="stat bob">Биг Боб:<span id="bob-val">1</span></div>
+    <!-- Мини-карта -->
+    <div id="hud-minimap" class="hud-item" data-hud-id="minimap" data-hud-name="Мини-карта">
+      <div id="minimap">
+        <div class="mm-road"></div>
+        <div class="mm-pond"></div>
+        <div class="mm-kiosk"></div>
+        <div id="mm-peers"></div>
+        <div id="mm-player" style="left:48px; top:48px;"></div>
       </div>
     </div>
 
-    <div id="center-msg">ВИЛЛИ +50</div>
-
-    <div class="bottom-bar">
-      <div class="panel controls">
-        <div><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> — байк &nbsp; <span class="key">Space</span> — вилли &nbsp; <span class="key">V</span> — свободная камера &nbsp; <span class="key">U</span> — мультиплеер</div>
-        <div><span class="key">E</span> — кликер &nbsp; <span class="key">P</span> — Пэтрик капусточка &nbsp; <span class="key">G</span> — газява &nbsp; <span class="key">H</span> — Биг Боб &nbsp; <span class="key">F</span> — рыбалка</div>
-        <div><span class="key">B</span> — магазин &nbsp; <span class="key">M</span> — лавка Газява &amp; Биг Боб &nbsp; <span class="key">C</span> — камера байка &nbsp; <span class="key">R</span> — сброс</div>
-      </div>
-
-      <div class="right-hud">
-        <div id="minimap">
-          <div class="mm-road"></div>
-          <div class="mm-pond"></div>
-          <div class="mm-kiosk"></div>
-          <div id="mm-peers"></div>
-          <div id="mm-player" style="left:52px; top:52px;"></div>
-        </div>
-        <div class="panel speedo">
-          <div class="speed-val" id="speed-val">0</div>
-          <div class="speed-unit">КМ/Ч • БАЙК</div>
-          <div class="bar-wrap"><div class="bar-fill" id="boost-bar"></div></div>
-        </div>
-      </div>
+    <!-- Спидометр -->
+    <div id="hud-speedo" class="hud-item panel speedo" data-hud-id="speedo" data-hud-name="Спидометр">
+      <div class="speed-val" id="speed-val">0</div>
+      <div class="speed-unit">КМ/Ч • БАЙК</div>
+      <div class="bar-wrap"><div class="bar-fill" id="boost-bar"></div></div>
     </div>
+
+    <!-- Контекстная подсказка -->
+    <div id="prompt" class="hud-item" data-hud-id="prompt" data-hud-name="Подсказка у места">Лавка «Газява &amp; Орэшки Биг Боб» — нажми [M]</div>
   </div>
 
-  <div id="prompt">Лавка «Газява &amp; Орэшки Биг Боб» — нажми [M]</div>
+  <div id="center-msg">ВИЛЛИ +50</div>
+
+  <!-- Панель настройки выбранного элемента HUD -->
+  <div id="hud-editor-bar">
+    <span class="ed-label" id="ed-target-name">Тащи элемент пальцем/мышью</span>
+    <button class="ed-btn" id="ed-scale-minus">A-</button>
+    <input type="range" class="ed-range" id="ed-scale-range" min="0.5" max="2.0" step="0.05" value="1.0" />
+    <span class="ed-label" id="ed-scale-val">100%</span>
+    <button class="ed-btn" id="ed-scale-plus">A+</button>
+    <button class="ed-btn warn" id="ed-toggle-hide">Скрыть</button>
+    <button class="ed-btn" id="ed-show-all">Показать всё</button>
+    <button class="ed-btn warn" id="ed-reset-all">Сброс</button>
+    <button class="ed-btn ok" id="ed-done">Готово</button>
+  </div>
 
   <!-- Модальное окно 1: Магазин -->
   <div class="modal-backdrop" id="shop-modal">
@@ -381,6 +466,7 @@
     const STORAGE_NICK_KEY = 'gazyava7_mp_nick_v1';
     const STORAGE_COLOR_KEY = 'gazyava7_mp_color_v1';
     const STORAGE_KNOWN_NICKS_KEY = 'gazyava7_mp_known_nicks_v1';
+    const STORAGE_HUD_PREFIX = 'gazyava7_hud_layout_v1_';
 
     function loadSavedProfile() {
       let savedNick = '0ks1de';
@@ -416,9 +502,203 @@
     const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
     if (isTouchDevice) document.body.classList.add('is-touch');
 
-    function isMobileLayout() {
-      return window.innerWidth <= 600 || (window.innerWidth <= 920 && window.innerHeight <= 600);
+    function getLayoutBucket() {
+      if (window.innerWidth <= 920 && window.innerHeight <= 600) return 'mobile_land';
+      if (window.innerWidth <= 600) return 'mobile_port';
+      return 'desktop';
     }
+
+    // === ГИБКАЯ НАСТРОЙКА ИНТЕРФЕЙСА (ПЕРЕТАСКИВАНИЕ, МАСШТАБ, СКРЫТИЕ) ===
+    const hudItems = Array.from(document.querySelectorAll('.hud-item[data-hud-id]'));
+    const hudState = {};
+    let hudEditMode = false;
+    let selectedHudId = null;
+    let activeDrag = null;
+
+    const editorBar = document.getElementById('hud-editor-bar');
+    const edTargetName = document.getElementById('ed-target-name');
+    const edScaleRange = document.getElementById('ed-scale-range');
+    const edScaleVal = document.getElementById('ed-scale-val');
+    const edToggleHideBtn = document.getElementById('ed-toggle-hide');
+
+    function getHudStorageKey() {
+      return STORAGE_HUD_PREFIX + getLayoutBucket();
+    }
+
+    function applyHudItemStyle(el, id) {
+      const cfg = hudState[id];
+      if (!cfg) return;
+      if (typeof cfg.x === 'number' && typeof cfg.y === 'number') {
+        el.style.left = `${cfg.x}px`;
+        el.style.top = `${cfg.y}px`;
+        el.style.right = 'auto';
+        el.style.bottom = 'auto';
+        el.style.transform = `scale(${cfg.scale || 1})`;
+      } else {
+        el.style.left = '';
+        el.style.top = '';
+        el.style.right = '';
+        el.style.bottom = '';
+        el.style.transform = `scale(${cfg.scale || 1})`;
+      }
+      el.classList.toggle('hud-hidden-item', Boolean(cfg.hidden));
+      el.classList.toggle('hud-selected', hudEditMode && selectedHudId === id);
+    }
+
+    function saveHudLayout() {
+      try {
+        localStorage.setItem(getHudStorageKey(), JSON.stringify(hudState));
+      } catch (_) {}
+    }
+
+    function loadHudLayout() {
+      Object.keys(hudState).forEach(k => delete hudState[k]);
+      try {
+        const raw = localStorage.getItem(getHudStorageKey());
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          Object.assign(hudState, parsed);
+        }
+      } catch (_) {}
+      hudItems.forEach(el => {
+        const id = el.dataset.hudId;
+        if (!hudState[id]) hudState[id] = { scale: 1, hidden: false };
+        applyHudItemStyle(el, id);
+      });
+      syncEditorBar();
+    }
+
+    function selectHudItem(id) {
+      selectedHudId = id;
+      hudItems.forEach(el => {
+        el.classList.toggle('hud-selected', hudEditMode && el.dataset.hudId === selectedHudId);
+      });
+      syncEditorBar();
+    }
+
+    function syncEditorBar() {
+      if (!hudEditMode) {
+        editorBar.classList.remove('open');
+        return;
+      }
+      editorBar.classList.add('open');
+      const el = hudItems.find(item => item.dataset.hudId === selectedHudId) || hudItems[0];
+      if (!el) return;
+      const id = el.dataset.hudId;
+      selectedHudId = id;
+      const cfg = hudState[id] || { scale: 1, hidden: false };
+      const sc = Number(cfg.scale || 1);
+      edTargetName.textContent = el.dataset.hudName || id;
+      edScaleRange.value = sc.toFixed(2);
+      edScaleVal.textContent = `${Math.round(sc * 100)}%`;
+      edToggleHideBtn.textContent = cfg.hidden ? 'Показать' : 'Скрыть';
+    }
+
+    function setHudEditMode(enabled) {
+      hudEditMode = Boolean(enabled);
+      document.body.classList.toggle('hud-edit-mode', hudEditMode);
+      const btn = document.getElementById('toggle-hud-edit-btn');
+      btn.classList.toggle('active-mode', hudEditMode);
+      if (hudEditMode) {
+        if (!selectedHudId && hudItems.length > 0) selectedHudId = hudItems[0].dataset.hudId;
+        showMessage('РЕЖИМ НАСТРОЙКИ HUD: ТАЩИ ЭЛЕМЕНТЫ', 1.6);
+      } else {
+        activeDrag = null;
+        saveHudLayout();
+      }
+      hudItems.forEach(el => applyHudItemStyle(el, el.dataset.hudId));
+      syncEditorBar();
+    }
+
+    hudItems.forEach(el => {
+      el.addEventListener('pointerdown', (e) => {
+        if (!hudEditMode) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const id = el.dataset.hudId;
+        selectHudItem(id);
+        const rect = el.getBoundingClientRect();
+        if (typeof hudState[id].x !== 'number' || typeof hudState[id].y !== 'number') {
+          hudState[id].x = rect.left;
+          hudState[id].y = rect.top;
+          applyHudItemStyle(el, id);
+        }
+        activeDrag = {
+          id,
+          el,
+          startX: e.clientX,
+          startY: e.clientY,
+          origX: hudState[id].x,
+          origY: hudState[id].y
+        };
+        el.classList.add('hud-dragging');
+      });
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!hudEditMode || !activeDrag) return;
+      const dx = e.clientX - activeDrag.startX;
+      const dy = e.clientY - activeDrag.startY;
+      const maxX = Math.max(0, window.innerWidth - 40);
+      const maxY = Math.max(0, window.innerHeight - 30);
+      hudState[activeDrag.id].x = Math.max(0, Math.min(maxX, activeDrag.origX + dx));
+      hudState[activeDrag.id].y = Math.max(0, Math.min(maxY, activeDrag.origY + dy));
+      applyHudItemStyle(activeDrag.el, activeDrag.id);
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!activeDrag) return;
+      activeDrag.el.classList.remove('hud-dragging');
+      activeDrag = null;
+      saveHudLayout();
+    });
+
+    function setSelectedScale(newScale) {
+      if (!selectedHudId) return;
+      const clamped = Math.max(0.5, Math.min(2.0, Number(newScale)));
+      hudState[selectedHudId] = hudState[selectedHudId] || { scale: 1, hidden: false };
+      hudState[selectedHudId].scale = clamped;
+      const el = hudItems.find(item => item.dataset.hudId === selectedHudId);
+      if (el) applyHudItemStyle(el, selectedHudId);
+      saveHudLayout();
+      syncEditorBar();
+    }
+
+    edScaleRange.addEventListener('input', () => setSelectedScale(edScaleRange.value));
+    document.getElementById('ed-scale-minus').onclick = () => {
+      const cur = Number(hudState[selectedHudId]?.scale || 1);
+      setSelectedScale(cur - 0.1);
+    };
+    document.getElementById('ed-scale-plus').onclick = () => {
+      const cur = Number(hudState[selectedHudId]?.scale || 1);
+      setSelectedScale(cur + 0.1);
+    };
+    edToggleHideBtn.onclick = () => {
+      if (!selectedHudId) return;
+      hudState[selectedHudId] = hudState[selectedHudId] || { scale: 1, hidden: false };
+      hudState[selectedHudId].hidden = !hudState[selectedHudId].hidden;
+      const el = hudItems.find(item => item.dataset.hudId === selectedHudId);
+      if (el) applyHudItemStyle(el, selectedHudId);
+      saveHudLayout();
+      syncEditorBar();
+    };
+    document.getElementById('ed-show-all').onclick = () => {
+      hudItems.forEach(el => {
+        const id = el.dataset.hudId;
+        hudState[id] = hudState[id] || { scale: 1, hidden: false };
+        hudState[id].hidden = false;
+        applyHudItemStyle(el, id);
+      });
+      saveHudLayout();
+      syncEditorBar();
+    };
+    document.getElementById('ed-reset-all').onclick = () => {
+      try { localStorage.removeItem(getHudStorageKey()); } catch (_) {}
+      loadHudLayout();
+      showMessage('РАСКЛАДКА HUD СБРОШЕНА', 1.3);
+    };
+    document.getElementById('ed-done').onclick = () => setHudEditMode(false);
+    document.getElementById('toggle-hud-edit-btn').onclick = () => setHudEditMode(!hudEditMode);
 
     // === СЦЕНА И ГРАФИКА ===
     const scene = new THREE.Scene();
@@ -1170,6 +1450,7 @@
     }
 
     function doClick() {
+      if (hudEditMode) return;
       const gain = clickPower * (bobTimer > 0 ? 2 : 1);
       brainPoints += gain;
       score += Math.max(1, Math.round(gain * 0.25 * getRepMultiplier()));
@@ -1177,7 +1458,7 @@
     }
 
     function useGazyava() {
-      if (gazCount <= 0 || gazTimer > 0) return;
+      if (hudEditMode || gazCount <= 0 || gazTimer > 0) return;
       gazCount--;
       gazTimer = 5.5;
       gazVignette.style.opacity = '1';
@@ -1186,6 +1467,7 @@
     }
 
     function eatBigBob() {
+      if (hudEditMode) return;
       if (bobCount <= 0) {
         showMessage('НЕТ ОРЭШКОВ БИГ БОБ! ЗАЙДИ В ЛАВКУ [M]', 1.7);
         return;
@@ -1202,6 +1484,7 @@
     }
 
     function feedPetrikCabbage() {
+      if (hudEditMode) return;
       if (cabbageCount <= 0) {
         showMessage('КАПУСТОЧКА ЗАКОНЧИЛАСЬ! ДОКУПИ В ЛАВКЕ [M]', 1.7);
         return;
@@ -1380,6 +1663,7 @@
     }
 
     function openModal(el) {
+      if (hudEditMode) return;
       updateHud();
       renderShops();
       renderPeerList();
@@ -1424,18 +1708,22 @@
     // Сенсорные кнопки для телефона
     document.querySelectorAll('.t-btn[data-key]').forEach(btn => {
       const k = btn.getAttribute('data-key');
-      btn.addEventListener('touchstart', (e) => { e.preventDefault(); keys[k] = true; }, { passive: false });
+      btn.addEventListener('touchstart', (e) => {
+        if (hudEditMode) return;
+        e.preventDefault();
+        keys[k] = true;
+      }, { passive: false });
       btn.addEventListener('touchend', (e) => { e.preventDefault(); keys[k] = false; }, { passive: false });
       btn.addEventListener('touchcancel', () => { keys[k] = false; });
     });
-    document.getElementById('t-wheelie').onclick = () => { keys['Space'] = !keys['Space']; };
+    document.getElementById('t-wheelie').onclick = () => { if (!hudEditMode) keys['Space'] = !keys['Space']; };
     document.getElementById('t-gaz').onclick = useGazyava;
     document.getElementById('t-bob').onclick = eatBigBob;
     document.getElementById('t-petrik').onclick = feedPetrikCabbage;
 
     // Обзор мышью в свободной камере
     renderer.domElement.addEventListener('mousedown', (e) => {
-      if (!freeCamActive) return;
+      if (!freeCamActive || hudEditMode) return;
       if (e.button === 2 || e.button === 0) {
         isDraggingFreeCam = true;
         lastPointer = { x: e.clientX, y: e.clientY };
@@ -1443,7 +1731,7 @@
     });
     window.addEventListener('mouseup', () => { isDraggingFreeCam = false; });
     window.addEventListener('mousemove', (e) => {
-      if (!freeCamActive || !isDraggingFreeCam) return;
+      if (!freeCamActive || !isDraggingFreeCam || hudEditMode) return;
       const dx = e.clientX - lastPointer.x;
       const dy = e.clientY - lastPointer.y;
       lastPointer = { x: e.clientX, y: e.clientY };
@@ -1457,9 +1745,15 @@
     const keys = {};
     window.addEventListener('keydown', e => {
       keys[e.code] = true;
-      if (e.code === 'Escape') closeModals();
+      if (e.code === 'Escape') {
+        closeModals();
+        if (hudEditMode) setHudEditMode(false);
+      }
       if (shopModal.classList.contains('open') || bobModal.classList.contains('open') || mpModal.classList.contains('open')) return;
       if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+
+      if (e.code === 'KeyI') setHudEditMode(!hudEditMode);
+      if (hudEditMode) return;
 
       if (e.code === 'KeyV') toggleFreeCam();
       if (e.code === 'KeyU') openModal(mpModal);
@@ -1527,6 +1821,7 @@
 
     brainrotCatalog[0].count = 1;
     spawnBrainrotMesh(brainrotCatalog[0].color, brainrotCatalog[0].shape, 0);
+    loadHudLayout();
     updateHud();
     connectWebSocket(DEFAULT_WS_URL, true);
 
@@ -1600,85 +1895,87 @@
         promptEl.classList.remove('show');
       }
 
-      if (freeCamActive) {
-        const moveSpeed = (keys['ShiftLeft'] || keys['ShiftRight']) ? 46 : 24;
-        const forward = new THREE.Vector3(
-          Math.sin(freeCamYaw) * Math.cos(freeCamPitch),
-          Math.sin(freeCamPitch),
-          Math.cos(freeCamYaw) * Math.cos(freeCamPitch)
-        ).normalize();
-        const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+      if (!hudEditMode) {
+        if (freeCamActive) {
+          const moveSpeed = (keys['ShiftLeft'] || keys['ShiftRight']) ? 46 : 24;
+          const forward = new THREE.Vector3(
+            Math.sin(freeCamYaw) * Math.cos(freeCamPitch),
+            Math.sin(freeCamPitch),
+            Math.cos(freeCamYaw) * Math.cos(freeCamPitch)
+          ).normalize();
+          const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
 
-        if (keys['KeyW'] || keys['ArrowUp']) freeCamPos.addScaledVector(forward, moveSpeed * dt);
-        if (keys['KeyS'] || keys['ArrowDown']) freeCamPos.addScaledVector(forward, -moveSpeed * dt);
-        if (keys['KeyD'] || keys['ArrowRight']) freeCamPos.addScaledVector(right, moveSpeed * dt);
-        if (keys['KeyA'] || keys['ArrowLeft']) freeCamPos.addScaledVector(right, -moveSpeed * dt);
-        if (keys['KeyE'] || keys['Space']) freeCamPos.y += moveSpeed * 0.75 * dt;
-        if (keys['KeyQ']) freeCamPos.y -= moveSpeed * 0.75 * dt;
+          if (keys['KeyW'] || keys['ArrowUp']) freeCamPos.addScaledVector(forward, moveSpeed * dt);
+          if (keys['KeyS'] || keys['ArrowDown']) freeCamPos.addScaledVector(forward, -moveSpeed * dt);
+          if (keys['KeyD'] || keys['ArrowRight']) freeCamPos.addScaledVector(right, moveSpeed * dt);
+          if (keys['KeyA'] || keys['ArrowLeft']) freeCamPos.addScaledVector(right, -moveSpeed * dt);
+          if (keys['KeyE'] || keys['Space']) freeCamPos.y += moveSpeed * 0.75 * dt;
+          if (keys['KeyQ']) freeCamPos.y -= moveSpeed * 0.75 * dt;
 
-        freeCamPos.x = Math.max(-160, Math.min(160, freeCamPos.x));
-        freeCamPos.z = Math.max(-160, Math.min(160, freeCamPos.z));
-        freeCamPos.y = Math.max(1.2, Math.min(120, freeCamPos.y));
+          freeCamPos.x = Math.max(-160, Math.min(160, freeCamPos.x));
+          freeCamPos.z = Math.max(-160, Math.min(160, freeCamPos.z));
+          freeCamPos.y = Math.max(1.2, Math.min(120, freeCamPos.y));
 
-        camera.position.copy(freeCamPos);
-        camera.lookAt(freeCamPos.clone().add(forward));
-      } else if (isFishing) {
-        fishWaitTimer -= dt;
-        bobber.position.y = 0.25 + Math.sin(performance.now() * 0.005) * 0.06;
-        if (fishWaitTimer <= 0 && !fishBite) {
-          fishBite = true;
-          showMessage('КЛЮЁТ! ЖМИ [F]!', 1.5);
-        }
-        if (fishBite) {
-          bobber.position.y = -0.15 + Math.sin(performance.now() * 0.03) * 0.25;
-        }
-      } else {
-        const turbo = (gazTimer > 0 ? 1.65 : 1.0) * (bobTimer > 0 ? 1.2 : 1.0);
-        const maxSpeed = 34 * turbo;
-        const accel = 26 * turbo;
-
-        if (keys['KeyW'] || keys['ArrowUp']) speed += accel * dt;
-        else if (keys['KeyS'] || keys['ArrowDown']) speed -= accel * 1.15 * dt;
-        else speed *= Math.pow(0.28, dt);
-
-        speed = Math.max(-10, Math.min(maxSpeed, speed));
-
-        const turnInput = (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0) - (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0);
-        if (Math.abs(speed) > 0.6) {
-          heading += turnInput * 2.15 * dt * Math.sign(speed);
-        }
-
-        const wantWheelie = keys['Space'] && speed > 5;
-        const targetAngle = wantWheelie ? -0.46 : 0;
-        wheelieAngle += (targetAngle - wheelieAngle) * Math.min(1, dt * 8.5);
-        bikeBody.rotation.x = wheelieAngle;
-
-        if (wantWheelie && pos.y <= 0.05) {
-          score += 28 * dt * getRepMultiplier();
-          scoreEl.textContent = Math.floor(score);
-        }
-
-        pos.x += Math.sin(heading) * speed * dt;
-        pos.z += Math.cos(heading) * speed * dt;
-
-        pos.x = Math.max(-120, Math.min(120, pos.x));
-        pos.z = Math.max(-120, Math.min(120, pos.z));
-
-        for (const r of ramps) {
-          if (Math.hypot(pos.x - r.x, pos.z - r.z) < r.r && pos.y <= 0.1 && Math.abs(speed) > 12) {
-            velY = Math.min(15, Math.abs(speed) * 0.42);
-            score += 85 * getRepMultiplier();
-            scoreEl.textContent = Math.floor(score);
-            showMessage('ПРЫЖОК! +РЕСПЕКТ', 1.5);
+          camera.position.copy(freeCamPos);
+          camera.lookAt(freeCamPos.clone().add(forward));
+        } else if (isFishing) {
+          fishWaitTimer -= dt;
+          bobber.position.y = 0.25 + Math.sin(performance.now() * 0.005) * 0.06;
+          if (fishWaitTimer <= 0 && !fishBite) {
+            fishBite = true;
+            showMessage('КЛЮЁТ! ЖМИ [F]!', 1.5);
           }
+          if (fishBite) {
+            bobber.position.y = -0.15 + Math.sin(performance.now() * 0.03) * 0.25;
+          }
+        } else {
+          const turbo = (gazTimer > 0 ? 1.65 : 1.0) * (bobTimer > 0 ? 1.2 : 1.0);
+          const maxSpeed = 34 * turbo;
+          const accel = 26 * turbo;
+
+          if (keys['KeyW'] || keys['ArrowUp']) speed += accel * dt;
+          else if (keys['KeyS'] || keys['ArrowDown']) speed -= accel * 1.15 * dt;
+          else speed *= Math.pow(0.28, dt);
+
+          speed = Math.max(-10, Math.min(maxSpeed, speed));
+
+          const turnInput = (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0) - (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0);
+          if (Math.abs(speed) > 0.6) {
+            heading += turnInput * 2.15 * dt * Math.sign(speed);
+          }
+
+          const wantWheelie = keys['Space'] && speed > 5;
+          const targetAngle = wantWheelie ? -0.46 : 0;
+          wheelieAngle += (targetAngle - wheelieAngle) * Math.min(1, dt * 8.5);
+          bikeBody.rotation.x = wheelieAngle;
+
+          if (wantWheelie && pos.y <= 0.05) {
+            score += 28 * dt * getRepMultiplier();
+            scoreEl.textContent = Math.floor(score);
+          }
+
+          pos.x += Math.sin(heading) * speed * dt;
+          pos.z += Math.cos(heading) * speed * dt;
+
+          pos.x = Math.max(-120, Math.min(120, pos.x));
+          pos.z = Math.max(-120, Math.min(120, pos.z));
+
+          for (const r of ramps) {
+            if (Math.hypot(pos.x - r.x, pos.z - r.z) < r.r && pos.y <= 0.1 && Math.abs(speed) > 12) {
+              velY = Math.min(15, Math.abs(speed) * 0.42);
+              score += 85 * getRepMultiplier();
+              scoreEl.textContent = Math.floor(score);
+              showMessage('ПРЫЖОК! +РЕСПЕКТ', 1.5);
+            }
+          }
+
+          velY -= 26 * dt;
+          pos.y += velY * dt;
+          if (pos.y < 0) { pos.y = 0; velY = 0; }
+
+          frontWheel.rotation.x += speed * dt * 2.2;
+          rearWheel.rotation.x += speed * dt * 2.2;
         }
-
-        velY -= 26 * dt;
-        pos.y += velY * dt;
-        if (pos.y < 0) { pos.y = 0; velY = 0; }
-
-        frontWheel.rotation.x += speed * dt * 2.2;
-        rearWheel.rotation.x += speed * dt * 2.2;
       }
 
       bike.position.copy(pos);
@@ -1742,7 +2039,8 @@
       }
 
       speedEl.textContent = freeCamActive ? 'FREE' : Math.abs(Math.round(speed * 3.1));
-      const mapSize = isMobileLayout() ? 56 : 104;
+      const mmRect = document.getElementById('minimap').getBoundingClientRect();
+      const mapSize = mmRect.width > 10 ? mmRect.width : 96;
       const center = mapSize / 2;
       const scaleMap = (mapSize / 2) - 4;
 
@@ -1764,10 +2062,16 @@
 
     animate();
 
+    let lastBucket = getLayoutBucket();
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
+      const nextBucket = getLayoutBucket();
+      if (nextBucket !== lastBucket) {
+        lastBucket = nextBucket;
+        loadHudLayout();
+      }
     });
   </script>
 </body>
